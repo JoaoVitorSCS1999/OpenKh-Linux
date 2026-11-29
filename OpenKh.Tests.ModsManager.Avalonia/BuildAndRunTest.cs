@@ -133,6 +133,17 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
 
         [Fact]
+        public void BuildLog_KeepsTheLast2000LinesInOrder()
+        {
+            for (var i = 0; i < 3000; i++)
+                _vm.AppendLogLine($"line {i}");
+            _vm.FlushLog();
+            Assert.Equal(2000, _vm.LogLines.Count);
+            Assert.Equal("line 1000", _vm.LogLines[0]);
+            Assert.Equal("line 2999", _vm.LogLines[^1]);
+        }
+
+        [Fact]
         public void PanaceaToggle_WritesSettings()
         {
             _vm.PanaceaConsoleEnabled = true;

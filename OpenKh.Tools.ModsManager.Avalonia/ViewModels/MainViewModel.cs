@@ -90,6 +90,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         private async Task RunWizard()
         {
             await Ui.ShowDialog(new SetupWizardViewModel(Ui));
+            OnPropertyChanged(nameof(IsPanaceaInstalled));
             OnPropertyChanged(nameof(IsCollection1525Found));
             OnPropertyChanged(nameof(IsCollection28Found));
             OnPropertyChanged(nameof(GameIndex));

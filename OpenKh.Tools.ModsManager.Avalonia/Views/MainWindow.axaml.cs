@@ -14,7 +14,11 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Views
             base.OnDataContextChanged(e);
             // The Build log follows its last line.
             if (DataContext is MainViewModel vm)
-                vm.LogLines.CollectionChanged += (_, _) => Dispatcher.UIThread.Post(() => LogScroll.ScrollToEnd());
+                vm.LogLines.CollectionChanged += (_, _) =>
+                {
+                    if (vm.LogLines.Count > 0)
+                        LogList.ScrollIntoView(vm.LogLines.Count - 1);
+                };
         }
     }
 }

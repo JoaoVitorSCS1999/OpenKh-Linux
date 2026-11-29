@@ -31,6 +31,21 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
 
         [Fact]
+        public async Task Wizard_InstallingPanacea_ShowsItsMenu()
+        {
+            var before = ConfigurationService.PanaceaInstalled;
+            ConfigurationService.PanaceaInstalled = false;
+            var vm = new MainViewModel(_ui);
+            var changed = new List<string>();
+            vm.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+            _ui.OnDialog = _ => { ConfigurationService.PanaceaInstalled = true; return true; };
+            await vm.WizardCommand.ExecuteAsync(null);
+            Assert.Contains(nameof(MainViewModel.IsPanaceaInstalled), changed);
+            Assert.True(vm.IsPanaceaInstalled);
+            ConfigurationService.PanaceaInstalled = before;
+        }
+
+        [Fact]
         public void GameIndex_SetsLaunchGame()
         {
             var vm = new MainViewModel(_ui);

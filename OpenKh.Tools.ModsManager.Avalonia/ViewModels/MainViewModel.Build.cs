@@ -2,10 +2,12 @@ using CommunityToolkit.Mvvm.Input;
 using OpenKh.Common;
 using OpenKh.Tools.ModsManager.Services;
 using System;
+using System.Collections.Concurrent;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.IO;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 
 namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
@@ -58,14 +60,46 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
                     Directory.Delete(ConfigurationService.CompiledModPath, true);
             });
             CloseLogCommand = new RelayCommand(() => IsLogVisible = false);
-            Log.OnLogDispatch += (ms, tag, message) =>
-                _ = Ui.OnUi(() =>
-                {
-                    LogLines.Add($"[{ms / 1000.0:F3}] {tag} {message}");
-                    while (LogLines.Count > MaxLogLines)
-                        LogLines.RemoveAt(0);
-                });
+            Log.OnLogDispatch += (ms, tag, message) => AppendLogLine($"[{ms / 1000.0:F3}] {tag} {message}");
             InitializePanaceaSettings();
+        }
+
+        private readonly ConcurrentQueue<string> _pendingLog = new();
+        private int _flushScheduled;
+
+        /// <summary>
+        /// Queues a Build log line (from the log's thread); the lines that arrive before the UI thread gets to them
+        /// are added in one go, so a long Build does not post one UI job per line.
+        /// </summary>
+        public void AppendLogLine(string line)
+        {
+            _pendingLog.Enqueue(line);
+            if (Interlocked.Exchange(ref _flushScheduled, 1) == 0)
+                _ = Ui.OnUi(FlushLog);
+        }
+
+        /// <summary>Moves the queued lines into the log, keeping the last 2000.</summary>
+        public void FlushLog()
+        {
+            Interlocked.Exchange(ref _flushScheduled, 0);
+            var lines = new List<string>();
+            while (_pendingLog.TryDequeue(out var line))
+                lines.Add(line);
+            if (lines.Count == 0)
+                return;
+            if (lines.Count >= MaxLogLines)
+            {
+                LogLines.Clear();
+                lines = lines.GetRange(lines.Count - MaxLogLines, MaxLogLines);
+            }
+            else
+            {
+                var overflow = LogLines.Count + lines.Count - MaxLogLines;
+                for (var i = 0; i < overflow; i++)
+                    LogLines.RemoveAt(0);
+            }
+            foreach (var line in lines)
+                LogLines.Add(line);
         }
 
         private async Task<bool> Build(bool fast)

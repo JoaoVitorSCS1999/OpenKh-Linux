@@ -82,15 +82,20 @@
           <TextBlock Text="Build log" FontWeight="Bold" VerticalAlignment="Center" />
           <Button Grid.Column="1" Content="×" Command="{Binding CloseLogCommand}" Padding="6,0" ToolTip.Tip="Close the Build log." />
         </Grid>
-        <ScrollViewer x:Name="LogScroll" Margin="6,0,6,4">
-          <ItemsControl ItemsSource="{Binding LogLines}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="x:String">
-                <SelectableTextBlock Text="{Binding}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" />
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
+        <!-- A virtualized list: only the visible lines are made, however long the Build log gets. -->
+        <ListBox x:Name="LogList" ItemsSource="{Binding LogLines}" Margin="6,0,6,4" Background="Transparent">
+          <ListBox.Styles>
+            <Style Selector="ListBoxItem">
+              <Setter Property="Padding" Value="0" />
+              <Setter Property="MinHeight" Value="0" />
+            </Style>
+          </ListBox.Styles>
+          <ListBox.ItemTemplate>
+            <DataTemplate x:DataType="x:String">
+              <TextBlock Text="{Binding}" FontFamily="monospace" FontSize="12" />
+            </DataTemplate>
+          </ListBox.ItemTemplate>
+        </ListBox>
       </DockPanel>
     </Border>
     <v:ModManagerView x:Name="Body" />
