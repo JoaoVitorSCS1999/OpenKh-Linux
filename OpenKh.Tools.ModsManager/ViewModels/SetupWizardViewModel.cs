@@ -1164,358 +1164,56 @@ namespace OpenKh.Tools.ModsManager.ViewModels
             {
                 try
                 {
-                    if (!Convert.ToBoolean(installed))
+                    var reconfigure = Convert.ToBoolean(installed);
+                    var gameFolder = GameCollection == 0 ? PcReleaseLocation : PcReleaseLocationKH3D;
+                    if (gameFolder == null)
                     {
-                        var gitClient = new GitHubClient(new ProductHeaderValue("LuaBackend"));
-                        var releases = gitClient.Repository.Release.GetLatest(owner: "Sirius902", name: "LuaBackend").Result;
-                        string DownPath = Path.GetTempPath() + "LuaBackend" + Path.GetExtension(releases.Assets[0].Name);
-                        string TempExtractionLocation = Path.GetTempPath() + "LuaBackend";
-                        #pragma warning disable SYSLIB0014 // Type or member is obsolete
-                        var _client = new WebClient();
-                        #pragma warning restore SYSLIB0014 // Type or member is obsolete
-                        _client.DownloadFile(new System.Uri(releases.Assets[0].BrowserDownloadUrl), DownPath);
+                        MessageBox.Show(
+                                $"At least one filepath is invalid check you selected a correct filepath for the collection you are trying to {(reconfigure ? "configure" : "install")} Lua Backend for.",
+                                "Error",
+                                MessageBoxButton.OK,
+                                MessageBoxImage.Error);
+                        return;
+                    }
+                    if (!reconfigure)
+                    {
+                        string extracted;
                         try
                         {
-                            using (var zip = ZipFile.OpenRead(DownPath))
-                            {
-                                zip.ExtractToDirectory(TempExtractionLocation, true);
-                            }
+                            extracted = LuaBackendInstaller.DownloadAsync(Path.GetTempPath()).GetAwaiter().GetResult();
                         }
-                        catch
+                        catch (LuaBackendArchiveException ex)
                         {
-                            MessageBox.Show(
-                                    $"Unable to extract \"{Path.GetFileName(DownPath)}\" as it is not a zip file. You may have to install it manually.",
-                                    "Run error", MessageBoxButton.OK, MessageBoxImage.Error);
-                            File.Delete(DownPath);
-                            File.Delete(TempExtractionLocation);
+                            MessageBox.Show(ex.Message, "Run error", MessageBoxButton.OK, MessageBoxImage.Error);
                             return;
                         }
-                        string DestinationCollection = null;
-                        if (GameCollection == 0)
-                        {
-                            DestinationCollection = PcReleaseLocation;
-                        }
-                        else
-                        {
-                            DestinationCollection = PcReleaseLocationKH3D;
-                        }
-                        if (DestinationCollection == null)
-                        {
-                            MessageBox.Show(
-                                    $"At least one filepath is invalid check you selected a correct filepath for the collection you are trying to install Lua Backend for.",
-                                    "Error",
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error);
-                            File.Delete(DownPath);
-                            Directory.Delete(TempExtractionLocation, true);
-                            return;
-                        }
-                        else
-                        {
-                            if (File.Exists(Path.Combine(TempExtractionLocation, "DBGHELP.dll")))
-                            {
-                                File.Move(Path.Combine(TempExtractionLocation, "DBGHELP.dll"), Path.Combine(DestinationCollection, "LuaBackend.dll"), true);
-                            }
-                            if (File.Exists(Path.Combine(TempExtractionLocation, "LuaBackend.toml")))
-                            {
-                                File.Move(Path.Combine(TempExtractionLocation, "LuaBackend.toml"), Path.Combine(DestinationCollection, "LuaBackend.toml"), true);
-                                string config = File.ReadAllText(Path.Combine(DestinationCollection, "LuaBackend.toml")).Replace("\\", "/").Replace("\\\\", "/");
-                                if (LuaScriptPaths.Contains("kh1") && GameCollection == 0)
-                                {
-                                    int index = config.IndexOf("true }", config.IndexOf("[kh1]")) + 6;
-                                    config = config.Insert(index, ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh1/scripts\" , relative = false}").Replace("\\", "/"));
-                                }
-                                if (LuaScriptPaths.Contains("kh2") && GameCollection == 0)
-                                {
-                                    int index = config.IndexOf("true }", config.IndexOf("[kh2]")) + 6;
-                                    config = config.Insert(index, ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh2/scripts\" , relative = false}").Replace("\\", "/"));
-                                }
-                                if (LuaScriptPaths.Contains("bbs") && GameCollection == 0)
-                                {
-                                    int index = config.IndexOf("true }", config.IndexOf("[bbs]")) + 6;
-                                    config = config.Insert(index, ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "bbs/scripts\" , relative = false}").Replace("\\", "/"));
-                                }
-                                if (LuaScriptPaths.Contains("Recom") && GameCollection == 0)
-                                {
-                                    int index = config.IndexOf("true }", config.IndexOf("[recom]")) + 6;
-                                    config = config.Insert(index, ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "Recom/scripts\" , relative = false}").Replace("\\", "/"));
-                                }
-                                if (LuaScriptPaths.Contains("kh3d") && GameCollection == 1)
-                                {
-                                    int index = config.IndexOf("true }", config.IndexOf("[kh3d]")) + 6;
-                                    config = config.Insert(index, ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh3d/scripts\" , relative = false}").Replace("\\", "/"));
-                                }
-                                if (ConfigurationService.PCVersion == "Steam")
-                                {
-                                    int indexEGS = 0;
-                                    int indexSteam = 0;
-                                    //KH3D
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 2.8 Final Chapter Prologue\"", config.IndexOf("[kh3d]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 2.8 Final Chapter Prologue\"", config.IndexOf("[kh3d]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //ReCoM
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[recom]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[recom]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //BBS
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[bbs]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[bbs]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //KH2
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh2]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh2]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //KH1
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh1]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh1]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                }
-                                File.WriteAllText(Path.Combine(DestinationCollection, "LuaBackend.toml"), config);
-                            }
-                            File.Delete(DownPath);
-                            Directory.Delete(TempExtractionLocation);
-                            OnPropertyChanged(nameof(IsLuaBackendInstalled));
-                            OnPropertyChanged(nameof(LuaBackendFoundVisibility));
-                            OnPropertyChanged(nameof(LuaBackendNotFoundVisibility));
-                        }
+                        LuaBackendInstaller.Place(extracted, gameFolder);
+                        Directory.Delete(extracted, true);
                     }
-                    else
+                    var tomlPath = Path.Combine(gameFolder, LuaBackendInstaller.TomlName);
+                    if (File.Exists(tomlPath))
                     {
-                        string DestinationCollection = null;
-                        if (GameCollection == 0)
+                        var config = LuaBackendToml.Normalize(File.ReadAllText(tomlPath));
+                        foreach (var game in LuaBackendToml.Games)
                         {
-                            DestinationCollection = PcReleaseLocation;
+                            if (!LuaScriptPaths.Contains(game.Folder) || (game.Section == "kh3d") != (GameCollection == 1))
+                                continue;
+                            var scriptPath = LuaBackendToml.ScriptPathFor(ConfigurationService.CompiledModPath, game.Folder);
+                            if (!reconfigure)
+                                config = LuaBackendToml.AddScriptPath(config, game.Section, scriptPath);
+                            else if (!LuaBackendToml.HasOpenkhPath(config, game.Folder) ||
+                                MessageBox.Show(LuaBackendToml.AlreadyConfiguredQuestion(game.Display), "Warning",
+                                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No,
+                                    MessageBoxOptions.DefaultDesktopOnly) == MessageBoxResult.Yes)
+                                config = LuaBackendToml.ReplaceScriptPaths(config, game.Section, scriptPath);
                         }
-                        else
-                        {
-                            DestinationCollection = PcReleaseLocationKH3D;
-                        }
-                        if (DestinationCollection == null)
-                        {
-                            MessageBox.Show(
-                                    $"At least one filepath is invalid check you selected a correct filepath for the collection you are trying to configure Lua Backend for.",
-                                    "Error",
-                                    MessageBoxButton.OK,
-                                    MessageBoxImage.Error);
-                            return;
-                        }
-                        else
-                        {
-                            if (File.Exists(Path.Combine(DestinationCollection, "LuaBackend.toml")))
-                            {
-                                string config = File.ReadAllText(Path.Combine(DestinationCollection, "LuaBackend.toml")).Replace("\\", "/").Replace("\\\\", "/");
-                                if (LuaScriptPaths.Contains("kh1") && GameCollection == 0)
-                                {
-                                    if (config.Contains("mod/kh1/scripts"))
-                                    {
-                                        var errorMessage = MessageBox.Show($"Your Lua Backend is already configured to run Lua scripts for KH1 from an OpenKH Mod Manager." +
-                                            $" Do you want to change Lua Backend to run scripts for KH1 from this version of OpenKH Mod Manager instead?", "Warning",
-                                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly);
-
-                                        switch (errorMessage)
-                                        {
-                                            case MessageBoxResult.Yes:
-                                            {
-                                                int index = config.IndexOf("scripts", config.IndexOf("[kh1]"));
-                                                config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                                config = config.Insert(index, "scripts = [{ path = \"scripts/kh1/\", relative = true }" +
-                                                    ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh1/scripts\" , relative = false}]").Replace("\\", "/"));
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int index = config.IndexOf("scripts", config.IndexOf("[kh1]"));
-                                        config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                        config = config.Insert(index, "scripts = [{ path = \"scripts/kh1/\", relative = true }" +
-                                            ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh1/scripts\" , relative = false}]").Replace("\\", "/"));
-                                    }
-                                }
-                                if (LuaScriptPaths.Contains("kh2") && GameCollection == 0)
-                                {
-                                    if (config.Contains("mod/kh2/scripts"))
-                                    {
-                                        var errorMessage = MessageBox.Show($"Your Lua Backend is already configured to run Lua scripts for KH2 from an OpenKH Mod Manager." +
-                                            $" Do you want to change Lua Backend to run scripts for KH2 from this version of OpenKH Mod Manager instead?", "Warning",
-                                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly);
-
-                                        switch (errorMessage)
-                                        {
-                                            case MessageBoxResult.Yes:
-                                            {
-                                                int index = config.IndexOf("scripts", config.IndexOf("[kh2]"));
-                                                config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                                config = config.Insert(index, "scripts = [{ path = \"scripts/kh2/\", relative = true }" +
-                                                    ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh2/scripts\" , relative = false}]").Replace("\\", "/"));
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int index = config.IndexOf("scripts", config.IndexOf("[kh2]"));
-                                        config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                        config = config.Insert(index, "scripts = [{ path = \"scripts/kh2/\", relative = true }" +
-                                            ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh2/scripts\" , relative = false}]").Replace("\\", "/"));
-                                    }
-                                }
-                                if (LuaScriptPaths.Contains("bbs") && GameCollection == 0)
-                                {
-                                    if (config.Contains("mod/bbs/scripts"))
-                                    {
-                                        var errorMessage = MessageBox.Show($"Your Lua Backend is already configured to run Lua scripts for BBS from an OpenKH Mod Manager." +
-                                            $" Do you want to change Lua Backend to run scripts for BBS from this version of OpenKH Mod Manager instead?", "Warning",
-                                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly);
-
-                                        switch (errorMessage)
-                                        {
-                                            case MessageBoxResult.Yes:
-                                            {
-                                                int index = config.IndexOf("scripts", config.IndexOf("[bbs]"));
-                                                config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                                config = config.Insert(index, "scripts = [{ path = \"scripts/bbs/\", relative = true }" +
-                                                    ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "bbs/scripts\" , relative = false}]").Replace("\\", "/"));
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int index = config.IndexOf("scripts", config.IndexOf("[bbs]"));
-                                        config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                        config = config.Insert(index, "scripts = [{ path = \"scripts/bbs/\", relative = true }" +
-                                            ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "bbs/scripts\" , relative = false}]").Replace("\\", "/"));
-                                    }
-                                }
-                                if (LuaScriptPaths.Contains("Recom") && GameCollection == 0)
-                                {
-                                    if (config.Contains("mod/Recom/scripts"))
-                                    {
-                                        var errorMessage = MessageBox.Show($"Your Lua Backend is already configured to run Lua scripts for ReCoM from an OpenKH Mod Manager." +
-                                            $" Do you want to change Lua Backend to run scripts for ReCoM from this version of OpenKH Mod Manager instead?", "Warning",
-                                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly);
-
-                                        switch (errorMessage)
-                                        {
-                                            case MessageBoxResult.Yes:
-                                            {
-                                                int index = config.IndexOf("scripts", config.IndexOf("[recom]"));
-                                                config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                                config = config.Insert(index, "scripts = [{ path = \"scripts/recom/\", relative = true }" +
-                                                    ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "Recom/scripts\" , relative = false}]").Replace("\\", "/"));
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int index = config.IndexOf("scripts", config.IndexOf("[recom]"));
-                                        config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                        config = config.Insert(index, "scripts = [{ path = \"scripts/recom/\", relative = true }" +
-                                            ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "Recom/scripts\" , relative = false}]").Replace("\\", "/"));
-                                    }
-                                }
-                                if (LuaScriptPaths.Contains("kh3d") && GameCollection == 1)
-                                {
-                                    if (config.Contains("mod/kh3d/scripts"))
-                                    {
-                                        var errorMessage = MessageBox.Show($"Your Lua Backend is already configured to run Lua scripts for KH3D from an OpenKH Mod Manager." +
-                                            $" Do you want to change Lua Backend to run scripts for KH3D from this version of OpenKH Mod Manager instead?", "Warning",
-                                            MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No, MessageBoxOptions.DefaultDesktopOnly);
-
-                                        switch (errorMessage)
-                                        {
-                                            case MessageBoxResult.Yes:
-                                            {
-                                                int index = config.IndexOf("scripts", config.IndexOf("[kh3d]"));
-                                                config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                                config = config.Insert(index, "scripts = [{ path = \"scripts/kh3d/\", relative = true }" +
-                                                    ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh3d/scripts\" , relative = false}]").Replace("\\", "/"));
-                                                break;
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        int index = config.IndexOf("scripts", config.IndexOf("[kh3d]"));
-                                        config = config.Remove(index, config.IndexOf("]", index) - index + 1);
-                                        config = config.Insert(index, "scripts = [{ path = \"scripts/kh3d/\", relative = true }" +
-                                            ", {path = \"" + Path.Combine(Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath, "..")), "kh3d/scripts\" , relative = false}]").Replace("\\", "/"));
-                                    }
-                                }
-                                if (ConfigurationService.PCVersion == "Steam")
-                                {
-                                    int indexEGS = 0;
-                                    int indexSteam = 0;
-                                    //KH3D
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 2.8 Final Chapter Prologue\"", config.IndexOf("[kh3d]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 2.8 Final Chapter Prologue\"", config.IndexOf("[kh3d]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //ReCoM
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[recom]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[recom]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //BBS
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[bbs]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[bbs]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //KH2
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh2]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh2]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                    //KH1
-                                    indexEGS = config.IndexOf("game_docs = \"KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh1]"));
-                                    indexSteam = config.IndexOf("# game_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", config.IndexOf("[kh1]"));
-                                    if (indexEGS > 0 && indexSteam > 0)
-                                    {
-                                        config = config.Remove(indexSteam, 2);
-                                        config = config.Insert(indexEGS, "# ");
-                                    }
-                                }
-                                File.WriteAllText(Path.Combine(DestinationCollection, "LuaBackend.toml"), config);
-                                OnPropertyChanged(nameof(IsLuaBackendInstalled));
-                                OnPropertyChanged(nameof(LuaBackendFoundVisibility));
-                                OnPropertyChanged(nameof(LuaBackendNotFoundVisibility));
-                            }
-                        }
+                        if (ConfigurationService.PCVersion == "Steam")
+                            config = LuaBackendToml.UseSteamDocs(config);
+                        File.WriteAllText(tomlPath, config);
                     }
+                    OnPropertyChanged(nameof(IsLuaBackendInstalled));
+                    OnPropertyChanged(nameof(LuaBackendFoundVisibility));
+                    OnPropertyChanged(nameof(LuaBackendNotFoundVisibility));
                 }
                 catch (Exception ex)
                 {
@@ -1536,22 +1234,10 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                                 MessageBoxImage.Error);
                         return;
                     }
-                    else
-                    {
-                        if (GameCollection == 0)
-                        {
-                            File.Delete(Path.Combine(PcReleaseLocation, "LuaBackend.dll"));
-                            File.Delete(Path.Combine(PcReleaseLocation, "LuaBackend.toml"));
-                        }
-                        else if (GameCollection == 1)
-                        {
-                            File.Delete(Path.Combine(PcReleaseLocationKH3D, "LuaBackend.dll"));
-                            File.Delete(Path.Combine(PcReleaseLocationKH3D, "LuaBackend.toml"));
-                        }
-                        OnPropertyChanged(nameof(IsLuaBackendInstalled));
-                        OnPropertyChanged(nameof(LuaBackendFoundVisibility));
-                        OnPropertyChanged(nameof(LuaBackendNotFoundVisibility));
-                    }
+                    LuaBackendInstaller.Remove(GameCollection == 0 ? PcReleaseLocation : PcReleaseLocationKH3D);
+                    OnPropertyChanged(nameof(IsLuaBackendInstalled));
+                    OnPropertyChanged(nameof(LuaBackendFoundVisibility));
+                    OnPropertyChanged(nameof(LuaBackendNotFoundVisibility));
                 }
                 catch (Exception ex)
                 {
