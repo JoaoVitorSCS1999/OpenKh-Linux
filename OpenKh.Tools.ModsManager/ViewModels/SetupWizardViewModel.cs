@@ -629,11 +629,7 @@ namespace OpenKh.Tools.ModsManager.ViewModels
             ((GameEdition == PCSX2 && (GameService.FolderContainsUniqueFile("kh2", Path.Combine(GameDataLocation, "kh2")) ||
             GameService.FolderContainsUniqueFile("kh1", Path.Combine(GameDataLocation, "kh1")) ||
             GameService.FolderContainsUniqueFile("Recom", Path.Combine(GameDataLocation, "Recom")))) ||
-            (GameEdition == PC && (GameService.FolderContainsUniqueFile("kh2", Path.Combine(GameDataLocation, "kh2")) ||
-            GameService.FolderContainsUniqueFile("kh1", Path.Combine(GameDataLocation, "kh1")) ||
-            Directory.Exists(Path.Combine(GameDataLocation, "bbs", "message")) ||
-            Directory.Exists(Path.Combine(GameDataLocation, "Recom", "SYS"))||
-            Directory.Exists(Path.Combine(GameDataLocation, "kh3d","setdata"))))||
+            (GameEdition == PC && GameService.IsPcGameDataFound(GameDataLocation)) ||
             OverrideGameDataFound);
         public Visibility GameDataNotFoundVisibility => !IsGameDataFound ? Visibility.Visible : Visibility.Collapsed;
         public Visibility GameDataFoundVisibility => IsGameDataFound ? Visibility.Visible : Visibility.Collapsed;
@@ -1135,22 +1131,12 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                     var tomlPath = Path.Combine(gameFolder, LuaBackendInstaller.TomlName);
                     if (File.Exists(tomlPath))
                     {
-                        var config = LuaBackendToml.Normalize(File.ReadAllText(tomlPath));
-                        foreach (var game in LuaBackendToml.Games)
-                        {
-                            if (!LuaScriptPaths.Contains(game.Folder) || (game.Section == "kh3d") != (GameCollection == 1))
-                                continue;
-                            var scriptPath = LuaBackendToml.ScriptPathFor(ConfigurationService.CompiledModPath, game.Folder);
-                            if (!reconfigure)
-                                config = LuaBackendToml.AddScriptPath(config, game.Section, scriptPath);
-                            else if (!LuaBackendToml.HasOpenkhPath(config, game.Folder) ||
-                                MessageBox.Show(LuaBackendToml.AlreadyConfiguredQuestion(game.Display), "Warning",
-                                    MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No,
-                                    MessageBoxOptions.DefaultDesktopOnly) == MessageBoxResult.Yes)
-                                config = LuaBackendToml.ReplaceScriptPaths(config, game.Section, scriptPath);
-                        }
-                        if (ConfigurationService.PCVersion == "Steam")
-                            config = LuaBackendToml.UseSteamDocs(config);
+                        var config = LuaBackendToml.Configure(File.ReadAllText(tomlPath), LuaScriptPaths, GameCollection == 1,
+                            reconfigure, ConfigurationService.CompiledModPath,
+                            display => MessageBox.Show(LuaBackendToml.AlreadyConfiguredQuestion(display), "Warning",
+                                MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No,
+                                MessageBoxOptions.DefaultDesktopOnly) == MessageBoxResult.Yes,
+                            steam: ConfigurationService.PCVersion == "Steam");
                         File.WriteAllText(tomlPath, config);
                     }
                     OnPropertyChanged(nameof(IsLuaBackendInstalled));

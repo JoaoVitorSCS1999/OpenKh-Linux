@@ -117,5 +117,30 @@ namespace OpenKh.Tests.ModsManager
                 Directory.Delete(root, true);
             }
         }
+    
+        [SkippableFact]
+        public void Configure_Install_AddsTickedGamesOfTheCollection()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            var toml = LuaBackendToml.Configure(Default, new[] { "Recom", "kh3d" }, collection28: false, reconfigure: false,
+                "/m/mod/Recom", _ => throw new Exception("not asked on install"), steam: false);
+            Assert.Contains("{path = \"Z:/m/mod/Recom/scripts\" , relative = false}", toml);
+            Assert.DoesNotContain("mod/kh3d/scripts", toml);
+        }
+
+        [SkippableFact]
+        public void Configure_Reconfigure_AsksWhenAlreadySet_AndKeepsOnNo()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            var configured = LuaBackendToml.AddScriptPath(Default, "recom", "Z:/old/mod/Recom/scripts");
+            var asked = new List<string>();
+            var kept = LuaBackendToml.Configure(configured, new[] { "Recom" }, false, true, "/new/mod/Recom", d => { asked.Add(d); return false; }, false);
+            Assert.Equal(new[] { "ReCoM" }, asked);
+            Assert.Contains("Z:/old/mod/Recom/scripts", kept);
+            var replaced = LuaBackendToml.Configure(configured, new[] { "Recom" }, false, true, "/new/mod/Recom", _ => true, true);
+            Assert.Contains("Z:/new/mod/Recom/scripts", replaced);
+            Assert.DoesNotContain("Z:/old", replaced);
+            Assert.Contains("\ngame_docs = \"My Games/KINGDOM HEARTS HD 1.5+2.5 ReMIX\"", replaced);
+        }
     }
 }

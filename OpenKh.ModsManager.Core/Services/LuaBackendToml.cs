@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace OpenKh.Tools.ModsManager.Services
 {
@@ -47,6 +49,29 @@ namespace OpenKh.Tools.ModsManager.Services
         public static string AlreadyConfiguredQuestion(string display) =>
             $"Your Lua Backend is already configured to run Lua scripts for {display} from an OpenKH Mod Manager." +
             $" Do you want to change Lua Backend to run scripts for {display} from this version of OpenKH Mod Manager instead?";
+
+        /// <summary>
+        /// The Mods Manager's edit for the ticked games (Folder names) of one collection: on install the mod
+        /// scripts path is added; on reconfigure the scripts list is rewritten, after <paramref name="askReplace"/>
+        /// (given the game's Display name) agrees when some Mods Manager's path is already there. Steam: the
+        /// game_docs lines are switched.
+        /// </summary>
+        public static string Configure(string toml, IEnumerable<string> tickedFolders, bool collection28, bool reconfigure,
+            string compiledModPath, Func<string, bool> askReplace, bool steam)
+        {
+            toml = Normalize(toml);
+            foreach (var game in Games)
+            {
+                if (!tickedFolders.Contains(game.Folder) || (game.Section == "kh3d") != collection28)
+                    continue;
+                var scriptPath = ScriptPathFor(compiledModPath, game.Folder);
+                if (!reconfigure)
+                    toml = AddScriptPath(toml, game.Section, scriptPath);
+                else if (!HasOpenkhPath(toml, game.Folder) || askReplace(game.Display))
+                    toml = ReplaceScriptPaths(toml, game.Section, scriptPath);
+            }
+            return steam ? UseSteamDocs(toml) : toml;
+        }
 
         /// <summary>Steam keeps the games' documents in "My Games/...": swaps which game_docs line is commented.</summary>
         public static string UseSteamDocs(string toml)
