@@ -38,6 +38,8 @@ jobs:
         dotnet-version: 8.0.x
     - name: Test Core
       run: dotnet test OpenKh.Tests.ModsManager.Core -c Release
+    - name: Build the Launcher (it compiles some Core files by link)
+      run: dotnet build OpenKh.Tools.Launcher -c Release
     - name: Publish the WPF Mods Manager
       run: dotnet publish OpenKh.Tools.ModsManager -c Release -o out/ModsManager /p:DebugType=None /p:DebugSymbols=false
     - name: Upload the WPF Mods Manager
