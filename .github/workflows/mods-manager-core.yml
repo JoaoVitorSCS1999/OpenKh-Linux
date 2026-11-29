@@ -5,9 +5,9 @@ name: Mods Manager Core
 
 on:
   push:
-    branches: [ "linux", "linux-*" ]
+    branches: [ "master", "linux", "linux-*" ]
   pull_request:
-    branches: [ "linux" ]
+    branches: [ "master", "linux" ]
   workflow_dispatch:
 
 permissions:

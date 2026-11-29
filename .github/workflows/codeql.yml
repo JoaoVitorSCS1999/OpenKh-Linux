@@ -22,6 +22,8 @@ on:
 
 jobs:
   analyze:
+    # Fork (OpenKh-Linux): Windows builds and releases run only in the official repository.
+    if: github.repository == 'OpenKH/OpenKh'
     name: Analyze
     runs-on: windows-latest
     permissions:

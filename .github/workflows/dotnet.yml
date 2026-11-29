@@ -8,6 +8,8 @@ on:
 
 jobs:
   build:
+    # Fork (OpenKh-Linux): Windows builds and releases run only in the official repository.
+    if: github.repository == 'OpenKH/OpenKh'
 
     runs-on: windows-latest
 
