@@ -1534,12 +1534,7 @@ namespace OpenKh.Tools.ModsManager.ViewModels
         // PRESETS
         public void SavePreset(string presetName)
         {
-            string name = string.Join("+", presetName.Split(Path.GetInvalidFileNameChars()));
-            List<string> enabledMods = ModsList
-            .Where(x => x.Enabled)
-            .Select(x => x.Source)
-            .ToList();
-            File.WriteAllLines(Path.Combine(ConfigurationService.PresetPath, name + ".txt"), enabledMods);
+            string name = Presets.Save(presetName, ModsList.Where(x => x.Enabled).Select(x => x.Source));
             if (!PresetList.Contains(name))
             {
                 PresetList.Add(name);
@@ -1547,16 +1542,16 @@ namespace OpenKh.Tools.ModsManager.ViewModels
         }
         public void RemovePreset(string presetName)
         {
-            File.Delete(Path.Combine(ConfigurationService.PresetPath, presetName + ".txt"));
+            Presets.Remove(presetName);
             PresetList.Remove(presetName);
         }
 
         public void LoadPreset(string presetName)
         {
-            string filename = Path.Combine(ConfigurationService.PresetPath, presetName + ".txt");
-            if (File.Exists(filename))
+            var presetMods = Presets.Load(presetName);
+            if (presetMods != null)
             {
-                ConfigurationService.EnabledMods = File.ReadAllLines(filename);
+                ConfigurationService.EnabledMods = presetMods;
                 ReloadModsList();
                 if (ModsList.Count > 0)
                     _ = FetchUpdates();
@@ -1573,9 +1568,9 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                 PresetList = new ObservableCollection<string>();
 
             PresetList.Clear();
-            foreach (string presetFilePath in Directory.GetFiles(ConfigurationService.PresetPath))
+            foreach (string preset in Presets.List())
             {
-                PresetList.Add(Path.GetFileNameWithoutExtension(presetFilePath));
+                PresetList.Add(preset);
             }
         }
     }
