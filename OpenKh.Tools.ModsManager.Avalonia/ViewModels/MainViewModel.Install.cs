@@ -15,6 +15,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
 
         public AsyncRelayCommand AddModCommand { get; private set; }
         public AsyncRelayCommand CheckForModUpdatesCommand { get; private set; }
+        public AsyncRelayCommand OpenPresetMenuCommand { get; private set; }
 
         /// <summary>True while an install, update or Build runs; those commands wait for it.</summary>
         public bool IsBusy
@@ -34,6 +35,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         {
             AddModCommand = new AsyncRelayCommand(AddMod, () => !IsBusy);
             CheckForModUpdatesCommand = new AsyncRelayCommand(FetchUpdates);
+            OpenPresetMenuCommand = new AsyncRelayCommand(() => Ui.ShowDialog(new PresetsViewModel(Ui, this)));
         }
 
         private async Task AddMod()
@@ -142,6 +144,13 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         }
 
         private ModViewModel NewModViewModel(Models.ModModel model) =>
-            new(model, ModEnableStateChanged, UpdateMod);
+            new(model, ModEnableStateChanged, UpdateMod, OpenCollectionSettings);
+
+        private async Task OpenCollectionSettings(ModViewModel mod)
+        {
+            var settings = new CollectionSettingsViewModel(mod);
+            await Ui.ShowDialog(settings);
+            settings.Save();
+        }
     }
 }

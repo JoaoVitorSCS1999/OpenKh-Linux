@@ -46,7 +46,7 @@
           <MenuItem Header="Report bug or missing features" Command="{Binding OpenLinkCommand}" CommandParameter="https://github.com/OpenKH/OpenKh/issues" />
           <MenuItem Header="Join Discord server" Command="{Binding OpenLinkCommand}" CommandParameter="https://discord.openkh.dev" />
         </MenuItem>
-        <MenuItem Header="Presets" />
+        <MenuItem Header="Presets" Command="{Binding OpenPresetMenuCommand}" />
         <MenuItem Header="PC Version" IsHitTestVisible="False" Focusable="False" />
       </Menu>
       <ComboBox Grid.Column="1" MinWidth="144" Margin="4,2" SelectedIndex="{Binding GameIndex}">

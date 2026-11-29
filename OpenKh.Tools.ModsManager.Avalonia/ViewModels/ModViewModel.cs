@@ -17,11 +17,13 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         private readonly Action _enabledChanged;
         private int _updateCount;
 
-        public ModViewModel(ModModel model, Action enabledChanged, Func<ModViewModel, Task> update = null)
+        public ModViewModel(ModModel model, Action enabledChanged,
+            Func<ModViewModel, Task> update = null, Func<ModViewModel, Task> collectionSettings = null)
         {
             _model = model;
             _enabledChanged = enabledChanged;
             UpdateCommand = new AsyncRelayCommand(() => update?.Invoke(this) ?? Task.CompletedTask);
+            CollectionSettingsCommand = new AsyncRelayCommand(() => collectionSettings?.Invoke(this) ?? Task.CompletedTask);
             var links = ModSource.Links(model.Name, model.Path, model.Metadata?.OriginalAuthor);
             Author = links.Author;
             Name = Title ?? links.Name;
@@ -32,6 +34,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
 
         public ModModel Model => _model;
         public AsyncRelayCommand UpdateCommand { get; }
+        public AsyncRelayCommand CollectionSettingsCommand { get; }
         public string Source => _model.Name;
         public string Path => _model.Path;
         public string Name { get; }

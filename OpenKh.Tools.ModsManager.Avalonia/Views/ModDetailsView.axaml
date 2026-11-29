@@ -22,7 +22,7 @@
     </StackPanel>
     <TextBlock IsVisible="{Binding IsLocal}" FontStyle="Italic" TextWrapping="Wrap"
                Text="This mod is available only locally and it is not linked to any GitHub repository." />
-    <Button x:Name="CollectionSettingsButton" Content="Collection Settings" IsVisible="{Binding IsCollection}"
+    <Button Content="Collection Settings" IsVisible="{Binding IsCollection}" Command="{Binding CollectionSettingsCommand}"
             ToolTip.Tip="Control which optional mod files are patched for this collection." />
     <Expander Header="Files to patch">
       <SelectableTextBlock Text="{Binding FilesToPatch}" TextWrapping="Wrap" />

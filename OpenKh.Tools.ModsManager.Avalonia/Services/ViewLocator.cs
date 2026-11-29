@@ -15,6 +15,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Services
                 SetupWizardViewModel => new SetupWizardWindow(),
                 InstallModViewModel => new InstallModWindow(),
                 ProgressViewModel => new ProgressWindow(),
+                CollectionSettingsViewModel => new CollectionSettingsWindow(),
+                PresetsViewModel => new PresetsWindow(),
                 _ => throw new ArgumentException($"No window for {viewModel?.GetType().Name}"),
             };
             window.DataContext = viewModel;

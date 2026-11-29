@@ -77,6 +77,12 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                 progress.Show();
                 Save(progress, "progress");
                 progress.Close();
+                Presets.Save("Everything", new[] { "a" });
+                var presets = new PresetsWindow { DataContext = new PresetsViewModel(new FakeUi(), new MainViewModel(new FakeUi())) };
+                presets.Show();
+                Save(presets, "presets");
+                presets.Close();
+                Presets.Remove("Everything");
             }, CancellationToken.None).Wait();
         }
     }
