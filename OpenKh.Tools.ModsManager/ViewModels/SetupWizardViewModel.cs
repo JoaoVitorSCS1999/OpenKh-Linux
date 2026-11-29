@@ -729,81 +729,11 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                     return false;
                 }
 
-                if (!File.Exists(PanaceaSourceLocation))
-                {
-                    // While debugging it is most likely to not have the compiled
-                    // DLL into the right place. So don't bother.
-                    PanaceaInstalled = true;
-                    ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                    return true;
-                }
-
-                byte[] CalculateChecksum(string fileName) =>
-                    System.Security.Cryptography.MD5.Create().Using(md5 =>
-                        File.OpenRead(fileName).Using(md5.ComputeHash));
-                bool IsEqual(byte[] left, byte[] right)
-                {
-                    for (var i = 0; i < left.Length; i++)
-                        if (left[i] != right[i])
-                        {
-                            PanaceaInstalled = false;
-                            ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                            return false;
-                        }
-                    PanaceaInstalled = true;
-                    ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                    return true;
-                }
-                string PanaceaDestinationLocation = null;
-                string PanaceaAlternateLocation = null;
-                if (GameCollection == 0)
-                {
-                    PanaceaDestinationLocation = Path.Combine(PcReleaseLocation, "DBGHELP.dll");
-                    PanaceaAlternateLocation = Path.Combine(PcReleaseLocation, "version.dll");
-                }
-                else
-                {
-                    PanaceaDestinationLocation = Path.Combine(PcReleaseLocationKH3D, "DBGHELP.dll");
-                    PanaceaAlternateLocation = Path.Combine(PcReleaseLocationKH3D, "version.dll");
-                }
-
-                if (File.Exists(PanaceaDestinationLocation) && !File.Exists(PanaceaAlternateLocation))
-                {
-                    if(IsEqual(CalculateChecksum(PanaceaSourceLocation),CalculateChecksum(PanaceaDestinationLocation)))
-                    {
-                        PanaceaInstalled = true;
-                        ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                        return true;
-                    }
-                    return false;
-                }
-                else if (File.Exists(PanaceaAlternateLocation) && !File.Exists(PanaceaDestinationLocation))
-                {
-                    if (IsEqual(CalculateChecksum(PanaceaSourceLocation),CalculateChecksum(PanaceaAlternateLocation)))
-                    {
-                        PanaceaInstalled = true;
-                        ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                        return true;
-                    }
-                    return false;
-                }
-                else if (File.Exists(PanaceaDestinationLocation) && File.Exists(PanaceaAlternateLocation))
-                {
-                    if (IsEqual(CalculateChecksum(PanaceaSourceLocation),CalculateChecksum(PanaceaDestinationLocation)) ||
-                        IsEqual(CalculateChecksum(PanaceaSourceLocation),CalculateChecksum(PanaceaAlternateLocation)))
-                    {
-                        PanaceaInstalled = true;
-                        ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                        return true;
-                    }
-                    return false;
-                }
-                else
-                {
-                    PanaceaInstalled = false;
-                    ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                    return false;
-                }
+                var installed = PanaceaInstaller.IsInstalled(
+                    GameCollection == 0 ? PcReleaseLocation : PcReleaseLocationKH3D, PanaceaSourceLocation);
+                PanaceaInstalled = installed;
+                ConfigurationService.PanaceaInstalled = PanaceaInstalled;
+                return installed;
             }
         }
 
@@ -1155,86 +1085,29 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                                 MessageBoxImage.Error);
                         return;
                     }
-                    if (!Directory.Exists(PanaceaDependenciesLocation))
-                    {
-                        Directory.CreateDirectory(PanaceaDependenciesLocation);
-                    }
                     try
                     {
-                        if(Process.GetProcessesByName("winlogon").Length > 0)
-                        {
-                            File.Copy(PanaceaSourceLocation, PanaceaDestinationLocation, true);
-                            File.Delete(PanaceaAlternateLocation);
-                        }
-                        else
-                        {
-                            File.Copy(PanaceaSourceLocation, PanaceaAlternateLocation, true);
-                            File.Delete(PanaceaDestinationLocation);
-                        }
-                        if (Directory.Exists(PcReleaseLocation))
-                        {
-                            File.WriteAllLines(Path.Combine(PcReleaseLocation, "panacea_settings.txt"),
-                                [
-                                $"mod_path={Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath,".."))}",
-                                $"show_console={false}",
-                                ]);
-                        }
-                        if (Directory.Exists(PcReleaseLocationKH3D))
-                        {
-                            File.WriteAllLines(Path.Combine(PcReleaseLocationKH3D, "panacea_settings.txt"),
-                                [
-                                $"mod_path={Path.GetFullPath(Path.Combine(ConfigurationService.CompiledModPath,".."))}",
-                                $"show_console={false}",
-                                ]);
-                        }
+                        PanaceaInstaller.Install(
+                            GameCollection == 0 ? PcReleaseLocation : PcReleaseLocationKH3D,
+                            AppContext.BaseDirectory,
+                            windows: Process.GetProcessesByName("winlogon").Length > 0);
+                        PanaceaInstaller.WriteInitialSettings(new[] { PcReleaseLocation, PcReleaseLocationKH3D },
+                            PanaceaSettings.ModPathFor(ConfigurationService.CompiledModPath));
                     }
-                    catch (Exception ex)
-                    {
-                        MessageBox.Show(ex.Message);
-                        PanaceaInstalled = false;
-                        ConfigurationService.PanaceaInstalled = PanaceaInstalled;
-                        return;
-                    }
-                    try
-                    {
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "avcodec-vgmstream-59.dll"), Path.Combine(PanaceaDependenciesLocation, "avcodec-vgmstream-59.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "avformat-vgmstream-59.dll"), Path.Combine(PanaceaDependenciesLocation, "avformat-vgmstream-59.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "avutil-vgmstream-57.dll"), Path.Combine(PanaceaDependenciesLocation, "avutil-vgmstream-57.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "bass.dll"), Path.Combine(PanaceaDependenciesLocation, "bass.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "bass_vgmstream.dll"), Path.Combine(PanaceaDependenciesLocation, "bass_vgmstream.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libatrac9.dll"), Path.Combine(PanaceaDependenciesLocation, "libatrac9.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libcelt-0061.dll"), Path.Combine(PanaceaDependenciesLocation, "libcelt-0061.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libcelt-0110.dll"), Path.Combine(PanaceaDependenciesLocation, "libcelt-0110.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libg719_decode.dll"), Path.Combine(PanaceaDependenciesLocation, "libg719_decode.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libmpg123-0.dll"), Path.Combine(PanaceaDependenciesLocation, "libmpg123-0.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libspeex-1.dll"), Path.Combine(PanaceaDependenciesLocation, "libspeex-1.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "libvorbis.dll"), Path.Combine(PanaceaDependenciesLocation, "libvorbis.dll"), true);
-                        File.Copy(Path.Combine(AppContext.BaseDirectory, "swresample-vgmstream-4.dll"), Path.Combine(PanaceaDependenciesLocation, "swresample-vgmstream-4.dll"), true);
-                    }
-                    catch
+                    catch (PanaceaDependencyMissingException)
                     {
                         MessageBox.Show(
                             $"Missing panacea dependencies. Unable to fully install panacea.",
                             "Extraction error",
                             MessageBoxButton.OK,
                             MessageBoxImage.Error);
-                        File.Delete(PanaceaDestinationLocation);
-                        File.Delete(PanaceaAlternateLocation);
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avcodec-vgmstream-59.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avformat-vgmstream-59.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avutil-vgmstream-57.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "bass.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "bass_vgmstream.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libatrac9.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libcelt-0061.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libcelt-0110.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libg719_decode.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libmpg123-0.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libspeex-1.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libvorbis.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "swresample-vgmstream-4.dll"));
-                        File.Delete(Path.Combine(PcReleaseLocation, "panacea_settings.txt"));
-                        File.Delete(Path.Combine(PcReleaseLocationKH3D, "panacea_settings.txt"));
+                        PanaceaInstalled = false;
+                        ConfigurationService.PanaceaInstalled = PanaceaInstalled;
+                        return;
+                    }
+                    catch (Exception ex)
+                    {
+                        MessageBox.Show(ex.Message);
                         PanaceaInstalled = false;
                         ConfigurationService.PanaceaInstalled = PanaceaInstalled;
                         return;
@@ -1274,32 +1147,7 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                 }
                 try
                 {
-                    if (File.Exists(PanaceaDestinationLocation) || File.Exists(PanaceaAlternateLocation))
-                    {
-                        File.Delete(PanaceaDestinationLocation);
-                        File.Delete(PanaceaAlternateLocation);
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avcodec-vgmstream-59.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avformat-vgmstream-59.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "avutil-vgmstream-57.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "bass.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "bass_vgmstream.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libatrac9.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libcelt-0061.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libcelt-0110.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libg719_decode.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libmpg123-0.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libspeex-1.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "libvorbis.dll"));
-                        File.Delete(Path.Combine(PanaceaDependenciesLocation, "swresample-vgmstream-4.dll"));
-                        if (GameCollection == 0 && PcReleaseLocation != null)
-                        {
-                            File.Delete(Path.Combine(PcReleaseLocation, "panacea_settings.txt"));
-                        }
-                        if (GameCollection == 1 && PcReleaseLocationKH3D != null)
-                        {
-                            File.Delete(Path.Combine(PcReleaseLocationKH3D, "panacea_settings.txt"));
-                        }
-                    }
+                    PanaceaInstaller.Remove(GameCollection == 0 ? PcReleaseLocation : PcReleaseLocationKH3D);
                     OnPropertyChanged(nameof(IsLastPanaceaVersionInstalled));
                     OnPropertyChanged(nameof(PanaceaInstalledVisibility));
                     OnPropertyChanged(nameof(PanaceaNotInstalledVisibility));

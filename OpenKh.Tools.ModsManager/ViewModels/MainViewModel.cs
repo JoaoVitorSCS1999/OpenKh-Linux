@@ -397,37 +397,11 @@ namespace OpenKh.Tools.ModsManager.ViewModels
                 {
                     try
                     {
-                        string PanaceaSourceLocation = Path.Combine(AppContext.BaseDirectory, "OpenKH.Panacea.dll");
+                        var windows = Process.GetProcessesByName("winlogon").Length > 0;
                         if (ConfigurationService.PcReleaseLocation != null)
-                        {
-                            string PanaceaDestinationLocation = Path.Combine(ConfigurationService.PcReleaseLocation, "DBGHELP.dll");
-                            string PanaceaAlternateLocation = Path.Combine(ConfigurationService.PcReleaseLocation, "version.dll");
-                            if (Process.GetProcessesByName("winlogon").Length > 0)
-                            {
-                                File.Copy(PanaceaSourceLocation, PanaceaDestinationLocation, true);
-                                File.Delete(PanaceaAlternateLocation);
-                            }
-                            else
-                            {
-                                File.Copy(PanaceaSourceLocation, PanaceaAlternateLocation, true);
-                                File.Delete(PanaceaDestinationLocation);
-                            }
-                        }
+                            PanaceaInstaller.CopyProxy(ConfigurationService.PcReleaseLocation, AppContext.BaseDirectory, windows);
                         if (ConfigurationService.PcReleaseLocationKH3D != null)
-                        {
-                            string PanaceaDestinationLocationkh3d = Path.Combine(ConfigurationService.PcReleaseLocationKH3D, "DBGHELP.dll");
-                            string PanaceaAlternateLocationkh3d = Path.Combine(ConfigurationService.PcReleaseLocationKH3D, "version.dll");
-                            if (Process.GetProcessesByName("winlogon").Length > 0)
-                            {
-                                File.Copy(PanaceaSourceLocation, PanaceaDestinationLocationkh3d, true);
-                                File.Delete(PanaceaAlternateLocationkh3d);
-                            }
-                            else
-                            {
-                                File.Copy(PanaceaSourceLocation, PanaceaAlternateLocationkh3d, true);
-                                File.Delete(PanaceaDestinationLocationkh3d);
-                            }
-                        }
+                            PanaceaInstaller.CopyProxy(ConfigurationService.PcReleaseLocationKH3D, AppContext.BaseDirectory, windows);
                         ConfigurationService.Updated = false;
                         MessageBox.Show(
                                $"Panacea has successfully been updated alongside Mods Manager.\nIf you notice any mod loading bugs you might still want to uninstall and reinstall Panacea just in case.",
