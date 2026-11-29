@@ -2,6 +2,31 @@
   <img src="./images/OpenKH.png">
 </p>
 
+> ## OpenKH-Linux: an unofficial fork for Linux players
+>
+> This is **not** the official OpenKH. It is a fork of [OpenKH/OpenKh](https://github.com/OpenKH/OpenKh) that adds a
+> **native Linux Mods Manager** (an Avalonia app and the `openkh-mods` command line) with `.rpm` and `.deb` packages, so
+> Linux players can install and build KH mods without running the Mods Manager under Wine. The games still run in Proton.
+>
+> **You are free to use it.** OpenKH is released under the Apache 2.0 license, which lets anyone copy, modify and share it;
+> this fork keeps that license, the original copyright and the NOTICE terms, and marks its changes in the commit history.
+> Install it from the [Releases page](https://github.com/JoaoVitorSCS1999/OpenKh-Linux/releases) (Fedora:
+> `sudo dnf install ./openkh-mods-manager-*.rpm`, Debian / Ubuntu: `sudo apt install ./openkh-mods-manager_*_amd64.deb`).
+>
+> **Why a fork.** The Linux port was written with the help of AI tools. OpenKH's community voted not to accept
+> AI-generated code, so the maintainers declined it upstream (PRs #1309, #1310, #1311). That is their decision to make and
+> this fork respects it: none of its code will be proposed to OpenKH again. It exists only so Linux players have a native
+> option **until OpenKH supports Linux officially**; when it does, use the official release.
+>
+> **Please report problems with the Linux version [here](https://github.com/JoaoVitorSCS1999/OpenKh-Linux/issues), not to
+> the OpenKH team**, who do not maintain or support this fork.
+>
+> **Credits.** Everything else in this repository (the formats, the tools, the Mods Manager's design, the Patcher,
+> Panacea and the documentation) is the work of OpenKH's creator, Luciano Ciccariello
+> ([Xeeynamo](https://github.com/Xeeynamo)), and the
+> [OpenKH contributors](https://github.com/OpenKH/OpenKh/graphs/contributors). All credit for OpenKH goes to them; please
+> support the [official project](https://github.com/OpenKH/OpenKh) and its documentation at [openkh.dev](https://openkh.dev/).
+
 Aims to centralize all the technical knowledge of the 'Kingdom Hearts' game series in one place, providing documentation, tools, code libraries, and the foundation for modding the commercial games.
 
 [![Build Status](https://github.com/OpenKh/OpenKh/actions/workflows/dotnet.yml/badge.svg)](https://github.com/OpenKH/OpenKh/actions/workflows/dotnet.yml)
