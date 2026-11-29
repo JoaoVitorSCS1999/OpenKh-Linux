@@ -78,6 +78,10 @@ namespace OpenKh.Tools.ModsManager.Services
             public bool SkipRemastered { get; internal set; } = false;
             public string LaunchGame { get; internal set; } = "kh2";
             public bool DarkMode { get; internal set; } = true;
+            // Native Linux app only (the Windows app ignores these keys).
+            public string Theme { get; internal set; }
+            public double InterfaceScale { get; internal set; } = 1.0;
+            public WindowBounds MainWindowBounds { get; internal set; }
             public List<YamlGenPref> YamlGenPrefs { get; internal set; } = new List<YamlGenPref>();
             public bool Updated { get; internal set; }
 
@@ -644,6 +648,39 @@ namespace OpenKh.Tools.ModsManager.Services
             set
             {
                 _config.DarkMode = value;
+                _config.Save(ConfigPath);
+            }
+        }
+
+        /// <summary>The native app's theme id (see <see cref="UiSettings.Themes"/>); Gruvbox Dark when unset.</summary>
+        public static string Theme
+        {
+            get => UiSettings.NormalizeTheme(_config.Theme);
+            set
+            {
+                _config.Theme = UiSettings.NormalizeTheme(value);
+                _config.Save(ConfigPath);
+            }
+        }
+
+        /// <summary>The native app's interface size, 0.9 to 1.5.</summary>
+        public static double InterfaceScale
+        {
+            get => UiSettings.ClampScale(_config.InterfaceScale);
+            set
+            {
+                _config.InterfaceScale = UiSettings.ClampScale(value);
+                _config.Save(ConfigPath);
+            }
+        }
+
+        /// <summary>The native app's main window size, position and details panel width; null = defaults.</summary>
+        public static WindowBounds MainWindowBounds
+        {
+            get => _config.MainWindowBounds;
+            set
+            {
+                _config.MainWindowBounds = value;
                 _config.Save(ConfigPath);
             }
         }
