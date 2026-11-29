@@ -1,0 +1,60 @@
+using Avalonia.Controls;
+using Avalonia.Headless;
+using Avalonia.Threading;
+using OpenKh.Tools.ModsManager.Avalonia.ViewModels;
+using OpenKh.Tools.ModsManager.Avalonia.Views;
+using OpenKh.Tools.ModsManager.Services;
+using Xunit;
+
+namespace OpenKh.Tests.ModsManager.Avalonia
+{
+    /// <summary>
+    /// Saves renders of the windows for a person to look at: set OPENKH_SCREENSHOTS to a folder. Skipped otherwise.
+    /// </summary>
+    [Collection("Install")]
+    public class Screenshots
+    {
+        private static readonly string Folder = Environment.GetEnvironmentVariable("OPENKH_SCREENSHOTS");
+
+        public static void Save(Window window, string name)
+        {
+            Dispatcher.UIThread.RunJobs();
+            window.CaptureRenderedFrame()?.Save(Path.Combine(Folder, name + ".png"));
+        }
+
+        [Fact]
+        public void MainWindow()
+        {
+            if (string.IsNullOrEmpty(Folder))
+                return;
+            Directory.CreateDirectory(Folder);
+            ConfigurationService.LaunchGame = "Recom";
+            TestInstall.Clear();
+            TestInstall.AddMod("KH1-in-ReCom", "KH1 Combat in Re:Chain of Memories", ("dll/kh1-recom.dll", "x"));
+            TestInstall.AddMod("ReCoM - 60 FPS Script", "ReCoM - 60 FPS Script", ("scripts/recom_cutscene60.lua", "y"));
+            try
+            {
+                MainWindowTest.Session.Dispatch(() =>
+                {
+                    foreach (var dark in new[] { true, false })
+                    {
+                        var vm = new MainViewModel(new FakeUi());
+                        vm.ReloadModsList();
+                        vm.ModsList[0].Enabled = true;
+                        OpenKh.Tools.ModsManager.Avalonia.App.ApplyTheme(dark);
+                        var window = new MainWindow { DataContext = vm, Width = 900, Height = 520 };
+                        window.Show();
+                        Save(window, dark ? "main-dark-empty" : "main-light-empty");
+                        vm.SelectedValue = vm.ModsList[0];
+                        Save(window, dark ? "main-dark-selected" : "main-light-selected");
+                        window.Close();
+                    }
+                }, CancellationToken.None).Wait();
+            }
+            finally
+            {
+                TestInstall.Clear();
+            }
+        }
+    }
+}

@@ -1,17 +1,27 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:vm="using:OpenKh.Tools.ModsManager.Avalonia.ViewModels"
+        xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
         x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.MainWindow"
         x:DataType="vm:MainViewModel"
         Title="{Binding Title}" Width="660" Height="450" MinWidth="560" MinHeight="360"
         Icon="/Assets/openkh.ico">
   <Window.KeyBindings>
     <KeyBinding Gesture="Alt+W" Command="{Binding WizardCommand}" />
+    <KeyBinding Gesture="Delete" Command="{Binding RemoveModCommand}" />
+    <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenModFolderCommand}" />
+    <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+    <KeyBinding Gesture="Alt+Down" Command="{Binding MoveDownCommand}" />
   </Window.KeyBindings>
   <DockPanel>
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
       <Menu x:Name="MainMenu">
         <MenuItem Header="_Mods">
+          <MenuItem Header="_Open mod folder" InputGesture="Ctrl+O" Command="{Binding OpenModFolderCommand}" />
+          <MenuItem Header="_Delete selected mod" InputGesture="Delete" Command="{Binding RemoveModCommand}" />
+          <MenuItem Header="Increase priority" InputGesture="Alt+Up" Command="{Binding MoveUpCommand}" />
+          <MenuItem Header="Decrease priority" InputGesture="Alt+Down" Command="{Binding MoveDownCommand}" />
+          <Separator />
           <MenuItem Header="E_xit" InputGesture="Alt+F4" Command="{Binding ExitCommand}" />
         </MenuItem>
         <MenuItem Header="Mod Loader" />
@@ -43,6 +53,6 @@
         <ComboBoxItem Content="Dream Drop Distance" IsVisible="{Binding IsCollection28Found}" />
       </ComboBox>
     </Grid>
-    <ContentControl x:Name="Body" />
+    <v:ModManagerView x:Name="Body" />
   </DockPanel>
 </Window>

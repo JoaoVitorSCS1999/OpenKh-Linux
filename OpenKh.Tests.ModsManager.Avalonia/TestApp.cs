@@ -9,6 +9,6 @@ namespace OpenKh.Tests.ModsManager.Avalonia
     public class TestApp : App
     {
         public static AppBuilder BuildAvaloniaApp() =>
-            AppBuilder.Configure<TestApp>().UseHeadless(new AvaloniaHeadlessPlatformOptions());
+            AppBuilder.Configure<TestApp>().UseSkia().UseHeadless(new AvaloniaHeadlessPlatformOptions { UseHeadlessDrawing = false });
     }
 }
