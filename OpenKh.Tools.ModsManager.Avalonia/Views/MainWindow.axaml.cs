@@ -5,7 +5,7 @@ using System;
 
 namespace OpenKh.Tools.ModsManager.Avalonia.Views
 {
-    public partial class MainWindow : Window
+    public partial class MainWindow : ScaledWindow
     {
         public MainWindow() => InitializeComponent();
 

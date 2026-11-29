@@ -1,3 +1,5 @@
+using Avalonia.LogicalTree;
+using Avalonia.VisualTree;
 using Avalonia.Controls;
 using Avalonia.Headless;
 using Avalonia.Threading;
@@ -51,6 +53,19 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                         vm.LogLines.Add("[0.000] INF Building ReCoM - 60 FPS Script for PC - Default");
                         vm.LogLines.Add("[0.009] INF Building KH1-in-ReCom for PC - Default");
                         Save(window, dark ? "main-dark-log" : "main-light-log");
+                        if (dark)
+                        {
+                            // Interface size 150 % with a drop-down open: the popup must be themed and scaled too.
+                            OpenKh.Tools.ModsManager.Avalonia.Services.InterfaceScale.Set(1.5);
+                            var combo = window.GetLogicalDescendants().OfType<ComboBox>().First();
+                            combo.IsDropDownOpen = true;
+                            Save(window, "main-scale150-popup");
+                            foreach (var root in combo.GetVisualDescendants().OfType<global::Avalonia.Controls.Primitives.Popup>()
+                                         .Select(p => p.Child == null ? null : TopLevel.GetTopLevel(p.Child)).Where(t => t is Window == false && t != null))
+                                (root as global::Avalonia.Controls.Primitives.PopupRoot)?.CaptureRenderedFrame()?.Save(Path.Combine(Folder, "main-scale150-popup-root.png"));
+                            combo.IsDropDownOpen = false;
+                            OpenKh.Tools.ModsManager.Avalonia.Services.InterfaceScale.Reset();
+                        }
                         window.Close();
                     }
                 }, CancellationToken.None).Wait();

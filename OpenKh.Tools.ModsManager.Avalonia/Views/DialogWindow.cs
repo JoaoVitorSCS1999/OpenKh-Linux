@@ -5,7 +5,7 @@ using System;
 namespace OpenKh.Tools.ModsManager.Avalonia.Views
 {
     /// <summary>A window that closes when its <see cref="DialogViewModel"/> asks, with the dialog result.</summary>
-    public class DialogWindow : Window
+    public class DialogWindow : ScaledWindow
     {
         protected override Type StyleKeyOverride => typeof(Window);
 
