@@ -15,7 +15,10 @@ namespace OpenKh.Tools.ModsManager.Services
         { }
     }
 
-    /// <summary>LuaBackend (github.com/Sirius902/LuaBackend) in a game folder, loaded by Panacea as LuaBackend.dll.</summary>
+    /// <summary>
+    /// LuaBackend (github.com/Sirius902/LuaBackend) in a game folder, loaded by Panacea as LuaBackend.dll.
+    /// The awaits do not return to the caller's context: the WPF wizard waits for them on its UI thread.
+    /// </summary>
     public static class LuaBackendInstaller
     {
         public const string DllName = "LuaBackend.dll";
@@ -25,18 +28,20 @@ namespace OpenKh.Tools.ModsManager.Services
             File.Exists(Path.Combine(gameFolder, DllName)) && File.Exists(Path.Combine(gameFolder, TomlName));
 
         /// <summary>Downloads the latest release and extracts it into tempDir/LuaBackend; returns that folder.</summary>
-        public static async Task<string> DownloadAsync(string tempDir)
+        public static Task<string> DownloadAsync(string tempDir) =>
+            DownloadAsync(tempDir, LatestReleaseAsset, OpenUrl);
+
+        /// <summary>The same with the release lookup and the download given (tests).</summary>
+        public static async Task<string> DownloadAsync(string tempDir,
+            Func<Task<(string Name, string Url)>> latestReleaseAsset, Func<string, Task<Stream>> openUrl)
         {
-            var github = new GitHubClient(new ProductHeaderValue("LuaBackend"));
-            var release = await github.Repository.Release.GetLatest("Sirius902", "LuaBackend");
-            var asset = release.Assets[0];
-            var archive = Path.Combine(tempDir, "LuaBackend" + Path.GetExtension(asset.Name));
+            var (name, url) = await latestReleaseAsset().ConfigureAwait(false);
+            var archive = Path.Combine(tempDir, "LuaBackend" + Path.GetExtension(name));
             var extracted = Path.Combine(tempDir, "LuaBackend");
 
-            using (var http = new HttpClient())
-            using (var input = await http.GetStreamAsync(asset.BrowserDownloadUrl))
+            using (var input = await openUrl(url).ConfigureAwait(false))
             using (var output = File.Create(archive))
-                await input.CopyToAsync(output);
+                await input.CopyToAsync(output).ConfigureAwait(false);
 
             try
             {
@@ -53,6 +58,17 @@ namespace OpenKh.Tools.ModsManager.Services
             }
             return extracted;
         }
+
+        private static async Task<(string Name, string Url)> LatestReleaseAsset()
+        {
+            var github = new GitHubClient(new ProductHeaderValue("LuaBackend"));
+            var release = await github.Repository.Release.GetLatest("Sirius902", "LuaBackend").ConfigureAwait(false);
+            return (release.Assets[0].Name, release.Assets[0].BrowserDownloadUrl);
+        }
+
+        private static readonly HttpClient Http = new();
+
+        private static Task<Stream> OpenUrl(string url) => Http.GetStreamAsync(url);
 
         /// <summary>Moves the release's DBGHELP.dll in as LuaBackend.dll and its LuaBackend.toml (with '/' paths).</summary>
         public static void Place(string extracted, string gameFolder)
