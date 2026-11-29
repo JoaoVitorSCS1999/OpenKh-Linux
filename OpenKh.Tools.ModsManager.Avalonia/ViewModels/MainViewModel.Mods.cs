@@ -44,9 +44,15 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             RemoveModCommand = new AsyncRelayCommand(RemoveSelected, () => IsModSelected);
             OpenModFolderCommand = new RelayCommand(() => Ui.Open(SelectedValue.Path), () => IsModSelected);
             ToggleSelectedCommand = new RelayCommand(() => SelectedValue.Enabled = !SelectedValue.Enabled, () => IsModSelected);
+            InitializeInstall();
         }
 
-        partial void OnGameChangedMods() => ReloadModsList();
+        partial void OnGameChangedMods()
+        {
+            ReloadModsList();
+            if (ModsList.Count > 0)
+                _ = FetchUpdates();
+        }
 
         public void ReloadModsList()
         {
@@ -54,7 +60,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             if (Directory.Exists(ConfigurationService.InstalledModsPath))
             {
                 foreach (var model in ModsService.GetMods(ModsService.Mods))
-                    ModsList.Add(new ModViewModel(model, ModEnableStateChanged));
+                    ModsList.Add(NewModViewModel(model));
             }
             SelectedValue = null;
         }

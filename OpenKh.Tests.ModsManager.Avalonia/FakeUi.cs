@@ -31,10 +31,13 @@ namespace OpenKh.Tests.ModsManager.Avalonia
 
         public Task<string> PickFolder(string title) => Task.FromResult(FolderToPick);
 
+        /// <summary>Fills a dialog's view-model before it "closes"; returns the dialog result (default: Answer).</summary>
+        public Func<object, bool> OnDialog { get; set; }
+
         public Task<bool> ShowDialog(object viewModel)
         {
             Windows.Add(viewModel);
-            return Task.FromResult(Answer);
+            return Task.FromResult(OnDialog?.Invoke(viewModel) ?? Answer);
         }
 
         public void Show(object viewModel) => Windows.Add(viewModel);

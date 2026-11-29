@@ -34,7 +34,7 @@
       <Button Content="⤒" Command="{Binding MoveTopCommand}" ToolTip.Tip="Moves Selected mod to the top." HorizontalAlignment="Stretch" />
       <Button Content="▲" Command="{Binding MoveUpCommand}" ToolTip.Tip="Moves selected mod up increasing its priority." HorizontalAlignment="Stretch" />
       <Button Content="▼" Command="{Binding MoveDownCommand}" ToolTip.Tip="Moves selected mod down decreasing its priority." HorizontalAlignment="Stretch" />
-      <Button x:Name="AddButton" Content="+" ToolTip.Tip="Install a new mod." HorizontalAlignment="Stretch" />
+      <Button Content="+" Command="{Binding AddModCommand}" ToolTip.Tip="Install a new mod." HorizontalAlignment="Stretch" />
       <Button Content="✕" Command="{Binding RemoveModCommand}" ToolTip.Tip="Delete selected mod." HorizontalAlignment="Stretch" />
     </StackPanel>
 

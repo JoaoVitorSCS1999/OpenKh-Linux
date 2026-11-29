@@ -10,7 +10,7 @@
       <HyperlinkButton Content="{Binding Author}" NavigateUri="{Binding AuthorUrl}" Padding="0" />
       <StackPanel IsVisible="{Binding IsUpdateAvailable}" Spacing="4">
         <TextBlock Text="{Binding UpdateText}" />
-        <Button x:Name="UpdateButton" Content="Download updates" />
+        <Button Content="Download updates" Command="{Binding UpdateCommand}" />
       </StackPanel>
     </StackPanel>
     <Image MaxWidth="256" MaxHeight="144" HorizontalAlignment="Left" IsVisible="{Binding HasPreview}"

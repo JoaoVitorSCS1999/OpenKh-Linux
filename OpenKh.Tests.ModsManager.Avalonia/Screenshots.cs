@@ -56,5 +56,28 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                 TestInstall.Clear();
             }
         }
+    
+        [Fact]
+        public void Dialogs()
+        {
+            if (string.IsNullOrEmpty(Folder))
+                return;
+            Directory.CreateDirectory(Folder);
+            MainWindowTest.Session.Dispatch(() =>
+            {
+                OpenKh.Tools.ModsManager.Avalonia.App.ApplyTheme(true);
+                var install = new InstallModWindow { DataContext = new InstallModViewModel(new FakeUi()) };
+                install.Show();
+                Save(install, "install-dialog");
+                install.Close();
+                var progress = new ProgressWindow
+                {
+                    DataContext = new ProgressViewModel("Installing", "OpenKH/mod-template") { ProgressText = "Extracting 'mod.yml'...", ProgressValue = 0.4 },
+                };
+                progress.Show();
+                Save(progress, "progress");
+                progress.Close();
+            }, CancellationToken.None).Wait();
+        }
     }
 }

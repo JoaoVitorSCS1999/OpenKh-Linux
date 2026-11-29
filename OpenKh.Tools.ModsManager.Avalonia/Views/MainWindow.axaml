@@ -8,6 +8,7 @@
         Icon="/Assets/openkh.ico">
   <Window.KeyBindings>
     <KeyBinding Gesture="Alt+W" Command="{Binding WizardCommand}" />
+    <KeyBinding Gesture="Insert" Command="{Binding AddModCommand}" />
     <KeyBinding Gesture="Delete" Command="{Binding RemoveModCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenModFolderCommand}" />
     <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUpCommand}" />
@@ -17,6 +18,8 @@
     <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto">
       <Menu x:Name="MainMenu">
         <MenuItem Header="_Mods">
+          <MenuItem Header="_Install a new mod" InputGesture="Insert" Command="{Binding AddModCommand}" />
+          <Separator />
           <MenuItem Header="_Open mod folder" InputGesture="Ctrl+O" Command="{Binding OpenModFolderCommand}" />
           <MenuItem Header="_Delete selected mod" InputGesture="Delete" Command="{Binding RemoveModCommand}" />
           <MenuItem Header="Increase priority" InputGesture="Alt+Up" Command="{Binding MoveUpCommand}" />
@@ -29,6 +32,7 @@
           <MenuItem Header="Run _wizard" InputGesture="Alt+W" Command="{Binding WizardCommand}" />
           <MenuItem Header="Auto Update Mods" ToggleType="CheckBox" IsChecked="{Binding AutoUpdateMods}"
                     ToolTip.Tip="When enabled Mod Manager will automatically update all mods on startup." StaysOpenOnClick="True" />
+          <MenuItem Header="Check Mods for Updates" Command="{Binding CheckForModUpdatesCommand}" />
           <MenuItem Header="Dark Mode" ToggleType="CheckBox" IsChecked="{Binding DarkMode}" StaysOpenOnClick="True" />
         </MenuItem>
         <MenuItem Header="_Info">
