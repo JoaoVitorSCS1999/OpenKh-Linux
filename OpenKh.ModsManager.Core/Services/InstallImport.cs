@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Text.RegularExpressions;
 using YamlDotNet.RepresentationModel;
 
 namespace OpenKh.Tools.ModsManager.Services
@@ -61,8 +62,9 @@ namespace OpenKh.Tools.ModsManager.Services
             Set(root, "compiledModPath", "");
 
             Directory.CreateDirectory(toRoot);
-            using (var writer = new StreamWriter(toConfig))
-                stream.Save(writer, assignAnchors: false);
+            var yaml = new StringWriter();
+            stream.Save(yaml, assignAnchors: false);
+            File.WriteAllText(toConfig, EmptyAsAbsent(yaml.ToString()));
             copied.Add(toConfig);
 
             var lists = Directory.EnumerateFiles(fromRoot, "mods-*.txt")
@@ -82,5 +84,11 @@ namespace OpenKh.Tools.ModsManager.Services
 
         private static void Set(YamlMappingNode root, string key, string value) =>
             root.Children[new YamlScalarNode(key)] = new YamlScalarNode(value);
+
+        // The emitter quotes every empty value (key: ''), which reads back as "" where the Windows app wrote
+        // "key: " (null); ConfigurationService treats "" as a set, relative path (e.g. compiledModPath), so
+        // empty values are written back the Windows app's way.
+        private static string EmptyAsAbsent(string yaml) =>
+            Regex.Replace(yaml, @"^([^\s:#][^:]*): ''$", "$1: ", RegexOptions.Multiline);
     }
 }

@@ -82,7 +82,18 @@ namespace OpenKh.Tests.ModsManager
             WriteConfig(@"D:\Games\KH", "");
             var result = InstallImport.Run(From, To);
             Assert.Contains(result.Problems, p => p.Contains("pcReleaseLocation") && p.Contains(@"D:\Games\KH"));
-            Assert.Contains("pcReleaseLocation: ''", NewConfig());
+            Assert.Matches(@"(?m)^pcReleaseLocation:[ \t]*\r?$", NewConfig());
+        }
+
+        [SkippableFact]
+        public void Import_EmptyValues_StayAbsentNotEmptyString()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            InstallImport.Run(From, To);
+            var config = NewConfig();
+            Assert.Matches(@"(?m)^compiledModPath:[ \t]*\r?$", config);
+            Assert.Matches(@"(?m)^pcReleaseLocationKH3D:[ \t]*\r?$", config);
+            Assert.DoesNotContain("''", config);
         }
 
         [SkippableFact]
