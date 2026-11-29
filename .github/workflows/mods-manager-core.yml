@@ -1,0 +1,48 @@
+# Fork-only workflow (JoaoVitorSCS1999/OpenKh-Linux): Mods Manager Core tests on Linux and Windows, and the
+# WPF Mods Manager built on Windows as a downloadable artifact. It never publishes a release.
+name: Mods Manager Core
+
+on:
+  push:
+    branches: [ "linux", "linux-*" ]
+  pull_request:
+    branches: [ "linux" ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  linux:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Test Core
+      run: dotnet test OpenKh.Tests.ModsManager.Core -c Release
+
+  windows:
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Test Core
+      run: dotnet test OpenKh.Tests.ModsManager.Core -c Release
+    - name: Publish the WPF Mods Manager
+      run: dotnet publish OpenKh.Tools.ModsManager -c Release -o out/ModsManager /p:DebugType=None /p:DebugSymbols=false
+    - name: Upload the WPF Mods Manager
+      uses: actions/upload-artifact@v4
+      with:
+        name: ModsManager-wpf-${{ github.sha }}
+        path: out/ModsManager
+        retention-days: 14
