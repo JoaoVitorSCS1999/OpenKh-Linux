@@ -511,7 +511,7 @@ namespace OpenKh.Tools.ModsManager.Services
                     isCollection = true;
                     modPath = GetCollectionPath(modName);
                 }
-                RepositoryService.FetchAndResetUponOrigin(modPath, progressOutput, progressNumber);
+                RepositoryService.FetchAndResetUponOrigin(modPath, progressOutput, progressNumber).GetAwaiter().GetResult();
                 var metadata = GetMetadata(modPath);
                 if (isCollection && !metadata.IsCollection)
                     MoveFromCollection(modName);
