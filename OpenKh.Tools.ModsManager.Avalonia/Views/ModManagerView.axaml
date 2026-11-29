@@ -22,7 +22,7 @@
               <StackPanel VerticalAlignment="Center">
                 <TextBlock Text="{Binding Name}" FontWeight="Bold" />
                 <TextBlock Text="{Binding Author}" />
-                <TextBlock Text="Update available" IsVisible="{Binding IsUpdateAvailable}" Foreground="#569CD6" />
+                <TextBlock Text="Update available" IsVisible="{Binding IsUpdateAvailable}" Foreground="{DynamicResource InfoBrush}" />
               </StackPanel>
             </StackPanel>
           </DataTemplate>

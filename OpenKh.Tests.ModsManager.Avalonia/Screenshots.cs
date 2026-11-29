@@ -41,7 +41,7 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                         var vm = new MainViewModel(new FakeUi());
                         vm.ReloadModsList();
                         vm.ModsList[0].Enabled = true;
-                        OpenKh.Tools.ModsManager.Avalonia.App.ApplyTheme(dark);
+                        OpenKh.Tools.ModsManager.Avalonia.Services.ThemeService.Apply(dark ? "gruvbox-dark" : "gruvbox-light");
                         var window = new MainWindow { DataContext = vm, Width = 900, Height = 520 };
                         window.Show();
                         Save(window, dark ? "main-dark-empty" : "main-light-empty");
@@ -69,7 +69,7 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             Directory.CreateDirectory(Folder);
             MainWindowTest.Session.Dispatch(() =>
             {
-                OpenKh.Tools.ModsManager.Avalonia.App.ApplyTheme(true);
+                OpenKh.Tools.ModsManager.Avalonia.Services.ThemeService.Apply("gruvbox-dark");
                 var install = new InstallModWindow { DataContext = new InstallModViewModel(new FakeUi()) };
                 install.Show();
                 Save(install, "install-dialog");

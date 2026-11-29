@@ -20,7 +20,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia
 
         public override void OnFrameworkInitializationCompleted()
         {
-            ApplyTheme(ConfigurationService.DarkMode);
+            ThemeService.Apply(ConfigurationService.Theme);
             if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
             {
                 var ui = new AvaloniaUi(desktop);
@@ -38,12 +38,6 @@ namespace OpenKh.Tools.ModsManager.Avalonia
                 desktop.Exit += (_, _) => Log.Close();
             }
             base.OnFrameworkInitializationCompleted();
-        }
-
-        public static void ApplyTheme(bool dark)
-        {
-            if (Current != null)
-                Current.RequestedThemeVariant = dark ? ThemeVariant.Dark : ThemeVariant.Light;
         }
 
         /// <summary>Logs an unexpected error (crash_log.txt) and shows it with the Mods Manager's error titles.</summary>

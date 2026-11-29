@@ -54,15 +54,16 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         public bool IsCollection1525Found => !string.IsNullOrEmpty(ConfigurationService.PcReleaseLocation) && Directory.Exists(ConfigurationService.PcReleaseLocation);
         public bool IsCollection28Found => !string.IsNullOrEmpty(ConfigurationService.PcReleaseLocationKH3D) && Directory.Exists(ConfigurationService.PcReleaseLocationKH3D);
 
-        public bool DarkMode
+        /// <summary>The theme id (Settings → Theme); see <see cref="ThemeService.Themes"/>.</summary>
+        public string Theme
         {
-            get => ConfigurationService.DarkMode;
+            get => ThemeService.Current;
             set
             {
-                if (value == ConfigurationService.DarkMode)
+                if (value == ThemeService.Current)
                     return;
-                ConfigurationService.DarkMode = value;
-                App.ApplyTheme(value);
+                ConfigurationService.Theme = value;
+                ThemeService.Apply(value);
                 OnPropertyChanged();
             }
         }

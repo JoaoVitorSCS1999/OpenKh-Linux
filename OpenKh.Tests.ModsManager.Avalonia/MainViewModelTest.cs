@@ -56,16 +56,6 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
 
         [Fact]
-        public void DarkMode_Toggles_Config()
-        {
-            var vm = new MainViewModel(_ui);
-            var before = ConfigurationService.DarkMode;
-            vm.DarkMode = !before;
-            Assert.Equal(!before, ConfigurationService.DarkMode);
-            vm.DarkMode = before;
-        }
-
-        [Fact]
         public void InfoLinks_OpenTheWindowsAppUrls()
         {
             var vm = new MainViewModel(_ui);

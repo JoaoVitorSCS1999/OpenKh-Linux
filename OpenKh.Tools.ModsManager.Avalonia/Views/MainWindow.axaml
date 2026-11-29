@@ -42,7 +42,6 @@
           <MenuItem Header="Auto Update Mods" ToggleType="CheckBox" IsChecked="{Binding AutoUpdateMods}"
                     ToolTip.Tip="When enabled Mod Manager will automatically update all mods on startup." StaysOpenOnClick="True" />
           <MenuItem Header="Check Mods for Updates" Command="{Binding CheckForModUpdatesCommand}" />
-          <MenuItem Header="Dark Mode" ToggleType="CheckBox" IsChecked="{Binding DarkMode}" StaysOpenOnClick="True" />
           <MenuItem Header="Panacea Settings" IsVisible="{Binding IsPanaceaInstalled}">
             <MenuItem Header="Enable Console" ToggleType="CheckBox" IsChecked="{Binding PanaceaConsoleEnabled}" StaysOpenOnClick="True" />
             <MenuItem Header="Enable Debug Log" ToggleType="CheckBox" IsChecked="{Binding PanaceaDebugLogEnabled}"
