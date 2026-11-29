@@ -8,11 +8,11 @@ namespace OpenKh.Tests.ModsManager
     {
         [Fact]
         public void ResolveDirectory_CliWins() =>
-            Assert.Equal("/cli", OpenkhInstallation.ResolveDirectory("/cli", "/env", "/x/Apps", false, "/d", "/h"));
+            Assert.Equal(Path.GetFullPath("/cli"), OpenkhInstallation.ResolveDirectory("/cli", "/env", "/x/Apps", false, "/d", "/h"));
 
         [Fact]
         public void ResolveDirectory_EnvWhenNoCli() =>
-            Assert.Equal("/env", OpenkhInstallation.ResolveDirectory("", "/env", "/x/Apps", false, "/d", "/h"));
+            Assert.Equal(Path.GetFullPath("/env"), OpenkhInstallation.ResolveDirectory("", "/env", "/x/Apps", false, "/d", "/h"));
 
         [SkippableFact]
         public void ResolveDirectory_LinuxDefaultIsXdgData()
