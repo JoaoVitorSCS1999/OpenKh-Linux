@@ -16,20 +16,23 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         internal static readonly HeadlessUnitTestSession Session = HeadlessUnitTestSession.StartNew(typeof(TestApp));
 
         [Fact]
-        public void MainWindow_Opens_WithMenus()
+        public void MainWindow_Opens_WithSidebar()
         {
-            var headers = Session.Dispatch(() =>
+            var (nav, flyout) = Session.Dispatch(() =>
             {
                 var window = new MainWindow { DataContext = new MainViewModel(new FakeUi()) };
                 window.Show();
-                var menu = window.GetLogicalDescendants().OfType<Menu>().First();
-                var result = menu.Items.OfType<MenuItem>().Select(i => i.Header?.ToString()).ToList();
+                var navItems = window.GetLogicalDescendants().OfType<RadioButton>().Where(r => r.Classes.Contains("nav"))
+                    .Select(r => r.Content?.ToString()).ToList();
+                var split = window.GetLogicalDescendants().OfType<SplitButton>().Single();
+                var items = ((MenuFlyout)split.Flyout!).Items.OfType<MenuItem>().Select(m => m.Header?.ToString()).ToList();
                 window.Close();
-                return result;
+                return (navItems, items);
             }, CancellationToken.None).Result;
-            Assert.Equal(new[] { "_Mods", "Mod Loader", "_Settings", "_Info", "Presets" }, headers.Take(5));
+            Assert.Equal(new[] { "Mods", "Presets", "Build log", "Settings" }, nav);
+            Assert.Equal(new[] { "Build only", "Build only (fast)", "Run only", "Fast restore" }, flyout);
         }
-    
+
         [Fact]
         public void MainWindow_ShowsModsAndDetails()
         {

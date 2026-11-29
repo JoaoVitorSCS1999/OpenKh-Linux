@@ -1,24 +1,65 @@
 using Avalonia.Controls;
-using Avalonia.Threading;
+using OpenKh.Tools.ModsManager.Avalonia.Services;
 using OpenKh.Tools.ModsManager.Avalonia.ViewModels;
+using OpenKh.Tools.ModsManager.Services;
 using System;
+using System.Collections.Generic;
+using System.ComponentModel;
 
 namespace OpenKh.Tools.ModsManager.Avalonia.Views
 {
     public partial class MainWindow : ScaledWindow
     {
-        public MainWindow() => InitializeComponent();
+        // One instance per page, so a page keeps its state (selection, scroll) while another is shown.
+        private readonly Dictionary<AppPage, Control> _pages = new();
+        private MainViewModel _vm;
+
+        public MainWindow()
+        {
+            InitializeComponent();
+            Opened += (_, _) =>
+            {
+                var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
+                if (screen != null)
+                    WindowBoundsService.Restore(this, ConfigurationService.MainWindowBounds, screen.WorkingArea);
+            };
+            Closing += (_, _) => ConfigurationService.MainWindowBounds =
+                WindowBoundsService.Capture(this, ConfigurationService.MainWindowBounds?.DetailsWidth ?? 0);
+        }
 
         protected override void OnDataContextChanged(EventArgs e)
         {
             base.OnDataContextChanged(e);
-            // The Build log follows its last line.
-            if (DataContext is MainViewModel vm)
-                vm.LogLines.CollectionChanged += (_, _) =>
+            if (_vm != null)
+                _vm.PropertyChanged -= OnViewModelChanged;
+            _vm = DataContext as MainViewModel;
+            _pages.Clear();
+            if (_vm == null)
+                return;
+            _vm.PropertyChanged += OnViewModelChanged;
+            ShowPage(_vm.CurrentPage);
+        }
+
+        private void OnViewModelChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainViewModel.CurrentPage))
+                ShowPage(_vm.CurrentPage);
+        }
+
+        private void ShowPage(AppPage page)
+        {
+            if (!_pages.TryGetValue(page, out var control))
+            {
+                control = page switch
                 {
-                    if (vm.LogLines.Count > 0)
-                        LogList.ScrollIntoView(vm.LogLines.Count - 1);
+                    AppPage.Presets => new PresetsPage(),
+                    AppPage.BuildLog => new BuildLogPage(),
+                    AppPage.Settings => new SettingsPage(),
+                    _ => new ModsPage(),
                 };
+                _pages[page] = control;
+            }
+            PageHost.Content = control;
         }
     }
 }
