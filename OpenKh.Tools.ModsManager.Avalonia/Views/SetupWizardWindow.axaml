@@ -1,0 +1,9 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:OpenKh.Tools.ModsManager.Avalonia.ViewModels"
+        x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.SetupWizardWindow"
+        x:DataType="vm:SetupWizardViewModel"
+        Title="Set-up wizard" Width="400" Height="500" CanResize="False"
+        WindowStartupLocation="CenterOwner">
+  <TextBlock Margin="16" Text="Set-up wizard" />
+</Window>
