@@ -288,6 +288,8 @@ namespace OpenKh.Command.ModsManager
         protected override int Run()
         {
             var count = ModsService.EnabledMods.Count();
+            if (count == 0)
+                return Program.Fail($"no enabled mods for {ConfigurationService.LaunchGame}; see 'openkh-mods list' (and 'openkh-mods import' on a new install)");
             var ok = ModsService.RunPatcherAsync(Fast).GetAwaiter().GetResult();
             if (!ok)
                 return Program.Done(1);

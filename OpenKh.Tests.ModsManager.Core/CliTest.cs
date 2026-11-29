@@ -160,6 +160,30 @@ namespace OpenKh.Tests.ModsManager
             Assert.True(File.Exists(Path.Combine(_root, "mods", "Recom", "zipped", "mod.yml")));
         }
 
+        [Fact]
+        public void Build_NothingEnabled_Fails()
+        {
+            AddMod("Recom", "notenabled");
+            var (exit, _, error) = Run("build", "--game", "recom");
+            Assert.Equal(1, exit);
+            Assert.Contains("no enabled mods", error);
+        }
+
+        [SkippableFact]
+        public void ListBeforeImport_DoesNotBlockImport()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            var old = Path.Combine(_root, "old");
+            Directory.CreateDirectory(Path.Combine(old, "mods", "Recom", "OldMod"));
+            File.WriteAllText(Path.Combine(old, "mods", "Recom", "OldMod", "mod.yml"), "title: old");
+            File.WriteAllText(Path.Combine(old, "mods-ReCoM.txt"), "OldMod\r\n");
+            File.WriteAllText(Path.Combine(old, "mods-manager.yml"), "installedModsPath: \nlaunchGame: Recom\n");
+            Run("list", "--game", "recom");
+            var (exit, _, error) = Run("import", "--from", old);
+            Assert.True(exit == 0, error);
+            Assert.Contains("[x] OldMod", Run("list", "--game", "recom").Out);
+        }
+
         [SkippableFact]
         public void Import_ThenList()
         {

@@ -31,10 +31,20 @@ namespace OpenKh.Tools.ModsManager.Services
             var toConfig = Path.Combine(toRoot, ConfigName);
             var fromConfig = Path.Combine(fromRoot, ConfigName);
 
-            if (File.Exists(toConfig))
-                return new ImportResult(copied, new[] { $"{toRoot} is already imported ({ConfigName} exists); nothing was changed." });
+            // A config with no folder set is only the game choice a command saved before the import; it is
+            // replaced. One with folders set was imported or set up already.
+            if (File.Exists(toConfig) && HasPathsSet(toConfig))
+                return new ImportResult(copied, new[] { $"{toRoot} is already set up ({ConfigName} has folders set); nothing was changed." });
             if (!File.Exists(fromConfig))
                 return new ImportResult(copied, new[] { $"{fromConfig} was not found." });
+
+            var lists = Directory.EnumerateFiles(fromRoot, "mods-*.txt")
+                .Concat(Directory.EnumerateFiles(fromRoot, "collection-mods-*.json"))
+                .OrderBy(f => f, StringComparer.Ordinal)
+                .ToList();
+            var existing = lists.Select(f => Path.Combine(toRoot, Path.GetFileName(f))).Where(File.Exists).ToList();
+            if (existing.Count > 0)
+                return new ImportResult(copied, new[] { $"{string.Join(", ", existing.Select(Path.GetFileName))} already exist in {toRoot} (mods were enabled there before the import); move them away and import again. Nothing was changed." });
 
             var stream = new YamlStream();
             using (var reader = new StreamReader(fromConfig))
@@ -70,9 +80,7 @@ namespace OpenKh.Tools.ModsManager.Services
             File.WriteAllText(toConfig, EmptyAsAbsent(yaml.ToString()));
             copied.Add(toConfig);
 
-            var lists = Directory.EnumerateFiles(fromRoot, "mods-*.txt")
-                .Concat(Directory.EnumerateFiles(fromRoot, "collection-mods-*.json"));
-            foreach (var file in lists.OrderBy(f => f, StringComparer.Ordinal))
+            foreach (var file in lists)
             {
                 var target = Path.Combine(toRoot, Path.GetFileName(file));
                 File.Copy(file, target);
@@ -80,6 +88,16 @@ namespace OpenKh.Tools.ModsManager.Services
             }
 
             return new ImportResult(copied, problems);
+        }
+
+        private static bool HasPathsSet(string config)
+        {
+            var stream = new YamlStream();
+            using (var reader = new StreamReader(config))
+                stream.Load(reader);
+            if (stream.Documents.Count == 0 || stream.Documents[0].RootNode is not YamlMappingNode root)
+                return false;
+            return PathKeys.Any(key => !string.IsNullOrEmpty(Get(root, key)));
         }
 
         private static string Get(YamlMappingNode root, string key) =>

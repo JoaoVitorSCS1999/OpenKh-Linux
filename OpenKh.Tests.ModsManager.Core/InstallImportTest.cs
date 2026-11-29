@@ -104,13 +104,36 @@ namespace OpenKh.Tests.ModsManager
         }
 
         [SkippableFact]
+        public void Import_TargetConfigWithoutPaths_IsReplaced()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            Directory.CreateDirectory(To);
+            File.WriteAllText(Path.Combine(To, "mods-manager.yml"), "launchGame: Recom\ngameEdition: 1\n");
+            var result = InstallImport.Run(From, To);
+            Assert.Empty(result.Problems);
+            Assert.Contains("extractedGameDataPath: /home/u/OpenKH/openkh/data", NewConfig());
+        }
+
+        [SkippableFact]
+        public void Import_ExistingListInTarget_RefusesWithoutWriting()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            Directory.CreateDirectory(To);
+            File.WriteAllText(Path.Combine(To, "mods-ReCoM.txt"), "Other\n");
+            var result = InstallImport.Run(From, To);
+            Assert.Contains(result.Problems, p => p.Contains("mods-ReCoM.txt"));
+            Assert.False(File.Exists(Path.Combine(To, "mods-manager.yml")));
+            Assert.Equal("Other\n", File.ReadAllText(Path.Combine(To, "mods-ReCoM.txt")));
+        }
+
+        [SkippableFact]
         public void Import_Twice_Refuses()
         {
             Skip.If(OperatingSystem.IsWindows());
             InstallImport.Run(From, To);
             var before = NewConfig();
             var result = InstallImport.Run(From, To);
-            Assert.Contains(result.Problems, p => p.Contains("already imported"));
+            Assert.Contains(result.Problems, p => p.Contains("already set up"));
             Assert.Equal(before, NewConfig());
         }
     }
