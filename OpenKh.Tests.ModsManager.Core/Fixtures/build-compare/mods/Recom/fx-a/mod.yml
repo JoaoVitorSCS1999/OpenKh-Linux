@@ -8,3 +8,7 @@ assets:
   method: copy
   source:
   - name: src/scripts/deep/er/fx.lua
+- name: deep\win\w.bin
+  method: copy
+  source:
+  - name: src\deep\win\w.bin

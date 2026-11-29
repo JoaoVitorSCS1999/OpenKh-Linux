@@ -188,6 +188,10 @@ namespace OpenKh.Tools.ModsManager.Services
                     else
                         _str = String.Join(Path.DirectorySeparatorChar, _splitStr.Skip(1));
                 }
+                else
+                {
+                    _str = String.Join(Path.DirectorySeparatorChar, _splitStr);
+                }
 
                 progressOutput?.Invoke($"Extracting '{_str}'...");
                 progressNumber?.Invoke((float)entryExtractCount / entryCount);
