@@ -87,6 +87,17 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                 Save(presets, "presets");
                 presets.Close();
                 Presets.Remove("Everything");
+                var wizardVm = new SetupWizardViewModel(new FakeUi()) { SteamRoots = () => Array.Empty<string>() };
+                var wizard = new SetupWizardWindow { DataContext = wizardVm };
+                wizard.Show();
+                Save(wizard, "wizard-1-edition");
+                foreach (var page in new[] { "2-panacea", "3-lua", "4-data", "5-last" })
+                {
+                    typeof(SetupWizardViewModel).GetProperty("Page")!.SetValue(wizardVm, Enum.Parse<WizardPage>(
+                        page switch { "2-panacea" => "Panacea", "3-lua" => "LuaBackend", "4-data" => "GameData", _ => "Last" }));
+                    Save(wizard, "wizard-" + page);
+                }
+                wizard.Close();
             }, CancellationToken.None).Wait();
         }
     }
