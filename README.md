@@ -2,11 +2,12 @@
   <img src="./images/OpenKH.png">
 </p>
 
-> ## OpenKH-Linux: an unofficial fork for Linux players
+> ## OpenKH-Linux: the native Linux version of the OpenKH Mods Manager (unofficial fork)
 >
-> This is **not** the official OpenKH. It is a fork of [OpenKH/OpenKh](https://github.com/OpenKH/OpenKh) that adds a
-> **native Linux Mods Manager** (an Avalonia app and the `openkh-mods` command line) with `.rpm` and `.deb` packages, so
-> Linux players can install and build KH mods without running the Mods Manager under Wine. The games still run in Proton.
+> **This is the native Linux version**: the Mods Manager runs directly on Linux, with no Wine. It is **not** the official
+> OpenKH; it is a fork of [OpenKH/OpenKh](https://github.com/OpenKH/OpenKh) that adds a **native Linux Mods Manager** (an
+> Avalonia app and the `openkh-mods` command line) with `.rpm` and `.deb` packages, so Linux players can install and build
+> KH mods natively. Only the games themselves still run in Proton.
 >
 > **You are free to use it.** OpenKH is released under the Apache 2.0 license, which lets anyone copy, modify and share it;
 > this fork keeps that license, the original copyright and the NOTICE terms, and marks its changes in the commit history.
