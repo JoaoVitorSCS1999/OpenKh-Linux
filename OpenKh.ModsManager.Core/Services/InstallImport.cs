@@ -12,7 +12,7 @@ namespace OpenKh.Tools.ModsManager.Services
     /// <summary>
     /// One-time import of an install made by the Windows Mods Manager (for example under Wine) into a native
     /// one: the settings and the enabled-mod lists are copied, Z: paths become native paths, and the new install
-    /// points at the old mods folder instead of copying it. The old install is not changed.
+    /// points at the old mods and mod folders instead of copying them. The old install is not changed.
     /// </summary>
     public static class InstallImport
     {
@@ -21,7 +21,7 @@ namespace OpenKh.Tools.ModsManager.Services
         private static readonly string[] PathKeys =
         {
             "pcReleaseLocation", "pcReleaseLocationKH3D", "extractedGameDataPath",
-            "installedModsPath", "installedCollectionsPath",
+            "installedModsPath", "installedCollectionsPath", "compiledModPath",
         };
 
         public static ImportResult Run(string fromRoot, string toRoot)
@@ -59,7 +59,10 @@ namespace OpenKh.Tools.ModsManager.Services
                 Set(root, "installedModsPath", Path.Combine(Path.GetFullPath(fromRoot), "mods"));
             if (string.IsNullOrEmpty(Get(root, "installedCollectionsPath")))
                 Set(root, "installedCollectionsPath", Path.Combine(Path.GetFullPath(fromRoot), "mods", "collections"));
-            Set(root, "compiledModPath", "");
+            // The built mods stay in the old mod folder too: the game makes large files there (KH1-in-ReCom
+            // writes about 1 GB at its first start), and Panacea's mod_path stays the same.
+            if (string.IsNullOrEmpty(Get(root, "compiledModPath")))
+                Set(root, "compiledModPath", Path.Combine(Path.GetFullPath(fromRoot), "mod"));
 
             Directory.CreateDirectory(toRoot);
             var yaml = new StringWriter();

@@ -65,6 +65,14 @@ namespace OpenKh.Tests.ModsManager
         }
 
         [SkippableFact]
+        public void Import_EmptyCompiledPath_PointsAtOldModFolder()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            InstallImport.Run(From, To);
+            Assert.Contains($"compiledModPath: {Path.Combine(From, "mod")}", NewConfig());
+        }
+
+        [SkippableFact]
         public void Import_CopiesListsNotMods()
         {
             Skip.If(OperatingSystem.IsWindows());
@@ -91,7 +99,6 @@ namespace OpenKh.Tests.ModsManager
             Skip.If(OperatingSystem.IsWindows());
             InstallImport.Run(From, To);
             var config = NewConfig();
-            Assert.Matches(@"(?m)^compiledModPath:[ \t]*\r?$", config);
             Assert.Matches(@"(?m)^pcReleaseLocationKH3D:[ \t]*\r?$", config);
             Assert.DoesNotContain("''", config);
         }
