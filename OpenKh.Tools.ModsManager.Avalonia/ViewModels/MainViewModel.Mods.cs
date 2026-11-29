@@ -45,6 +45,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             OpenModFolderCommand = new RelayCommand(() => Ui.Open(SelectedValue.Path), () => IsModSelected);
             ToggleSelectedCommand = new RelayCommand(() => SelectedValue.Enabled = !SelectedValue.Enabled, () => IsModSelected);
             InitializeInstall();
+            InitializeBuild();
         }
 
         partial void OnGameChangedMods()

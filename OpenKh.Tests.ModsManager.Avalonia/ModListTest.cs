@@ -91,7 +91,12 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
 
         [Fact]
-        public void Remove_NeedsASelection() => Assert.False(_vm.RemoveModCommand.CanExecute(null));
+        public void Remove_NeedsASelection()
+        {
+            Assert.False(_vm.RemoveModCommand.CanExecute(null));
+            _vm.SelectedValue = Mod("a");
+            Assert.True(_vm.RemoveModCommand.CanExecute(null));
+        }
 
         [Fact]
         public void OpenModFolder_OpensItsPath()

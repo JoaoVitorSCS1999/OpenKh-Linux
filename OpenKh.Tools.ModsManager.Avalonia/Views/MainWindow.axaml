@@ -9,6 +9,9 @@
   <Window.KeyBindings>
     <KeyBinding Gesture="Alt+W" Command="{Binding WizardCommand}" />
     <KeyBinding Gesture="Insert" Command="{Binding AddModCommand}" />
+    <KeyBinding Gesture="F5" Command="{Binding BuildAndRunCommand}" />
+    <KeyBinding Gesture="Ctrl+B" Command="{Binding BuildCommand}" />
+    <KeyBinding Gesture="Ctrl+F5" Command="{Binding RunCommand}" />
     <KeyBinding Gesture="Delete" Command="{Binding RemoveModCommand}" />
     <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenModFolderCommand}" />
     <KeyBinding Gesture="Alt+Up" Command="{Binding MoveUpCommand}" />
@@ -27,13 +30,28 @@
           <Separator />
           <MenuItem Header="E_xit" InputGesture="Alt+F4" Command="{Binding ExitCommand}" />
         </MenuItem>
-        <MenuItem Header="Mod Loader" />
+        <MenuItem Header="Mod Loader">
+          <MenuItem Header="Build and Run" InputGesture="F5" Command="{Binding BuildAndRunCommand}" />
+          <MenuItem Header="Build Only" InputGesture="Ctrl+B" Command="{Binding BuildCommand}" />
+          <MenuItem Header="Build Only (fast)" Command="{Binding BuildFastCommand}" />
+          <MenuItem Header="Run Only" InputGesture="Ctrl+F5" Command="{Binding RunCommand}" />
+          <MenuItem Header="Fast Restore" Command="{Binding FastRestoreCommand}" />
+        </MenuItem>
         <MenuItem Header="_Settings">
           <MenuItem Header="Run _wizard" InputGesture="Alt+W" Command="{Binding WizardCommand}" />
           <MenuItem Header="Auto Update Mods" ToggleType="CheckBox" IsChecked="{Binding AutoUpdateMods}"
                     ToolTip.Tip="When enabled Mod Manager will automatically update all mods on startup." StaysOpenOnClick="True" />
           <MenuItem Header="Check Mods for Updates" Command="{Binding CheckForModUpdatesCommand}" />
           <MenuItem Header="Dark Mode" ToggleType="CheckBox" IsChecked="{Binding DarkMode}" StaysOpenOnClick="True" />
+          <MenuItem Header="Panacea Settings" IsVisible="{Binding IsPanaceaInstalled}">
+            <MenuItem Header="Enable Console" ToggleType="CheckBox" IsChecked="{Binding PanaceaConsoleEnabled}" StaysOpenOnClick="True" />
+            <MenuItem Header="Enable Debug Log" ToggleType="CheckBox" IsChecked="{Binding PanaceaDebugLogEnabled}"
+                      IsEnabled="{Binding PanaceaConsoleEnabled}" StaysOpenOnClick="True" />
+            <MenuItem Header="Enable Sound Debug" ToggleType="CheckBox" IsChecked="{Binding PanaceaSoundDebugEnabled}"
+                      IsEnabled="{Binding PanaceaDebugLogEnabled}" StaysOpenOnClick="True" />
+            <MenuItem Header="Enable Cache" ToggleType="CheckBox" IsChecked="{Binding PanaceaCacheEnabled}" StaysOpenOnClick="True" />
+            <MenuItem Header="Enable Quick Menu" ToggleType="CheckBox" IsChecked="{Binding PanaceaQuickMenuEnabled}" StaysOpenOnClick="True" />
+          </MenuItem>
         </MenuItem>
         <MenuItem Header="_Info">
           <MenuItem Header="{Binding VersionText}" IsEnabled="False" />
@@ -57,6 +75,24 @@
         <ComboBoxItem Content="Dream Drop Distance" IsVisible="{Binding IsCollection28Found}" />
       </ComboBox>
     </Grid>
+    <Border DockPanel.Dock="Bottom" IsVisible="{Binding IsLogVisible}" Height="160" BorderThickness="0,1,0,0"
+            BorderBrush="{DynamicResource SystemControlForegroundBaseLowBrush}">
+      <DockPanel>
+        <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="6,2">
+          <TextBlock Text="Build log" FontWeight="Bold" VerticalAlignment="Center" />
+          <Button Grid.Column="1" Content="×" Command="{Binding CloseLogCommand}" Padding="6,0" ToolTip.Tip="Close the Build log." />
+        </Grid>
+        <ScrollViewer x:Name="LogScroll" Margin="6,0,6,4">
+          <ItemsControl ItemsSource="{Binding LogLines}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="x:String">
+                <SelectableTextBlock Text="{Binding}" FontFamily="monospace" FontSize="12" TextWrapping="Wrap" />
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </DockPanel>
+    </Border>
     <v:ModManagerView x:Name="Body" />
   </DockPanel>
 </Window>

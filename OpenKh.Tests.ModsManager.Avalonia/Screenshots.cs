@@ -47,6 +47,10 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                         Save(window, dark ? "main-dark-empty" : "main-light-empty");
                         vm.SelectedValue = vm.ModsList[0];
                         Save(window, dark ? "main-dark-selected" : "main-light-selected");
+                        vm.IsLogVisible = true;
+                        vm.LogLines.Add("[0.000] INF Building ReCoM - 60 FPS Script for PC - Default");
+                        vm.LogLines.Add("[0.009] INF Building KH1-in-ReCom for PC - Default");
+                        Save(window, dark ? "main-dark-log" : "main-light-log");
                         window.Close();
                     }
                 }, CancellationToken.None).Wait();
