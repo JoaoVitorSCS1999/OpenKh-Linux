@@ -19,7 +19,7 @@
   </v:ScaledWindow.KeyBindings>
   <DockPanel>
     <!-- Sidebar: pages, then the game and the Play button -->
-    <Border DockPanel.Dock="Left" Width="196" Background="{DynamicResource Bg0hBrush}"
+    <Border DockPanel.Dock="Left" Width="220" Background="{DynamicResource Bg0hBrush}"
             BorderBrush="{DynamicResource Bg1Brush}" BorderThickness="0,0,1,0">
       <DockPanel Margin="12,16,12,14">
         <TextBlock DockPanel.Dock="Top" Text="OpenKH" FontSize="20" FontWeight="ExtraBold"
@@ -28,7 +28,7 @@
 
         <StackPanel DockPanel.Dock="Bottom" Spacing="6">
           <TextBlock Text="Game" Classes="muted" FontSize="11.5" Margin="2,0,0,0" />
-          <ComboBox HorizontalAlignment="Stretch" SelectedIndex="{Binding GameIndex}">
+          <ComboBox HorizontalAlignment="Stretch" FontSize="13" SelectedIndex="{Binding GameIndex}">
             <ComboBoxItem Content="Kingdom Hearts 2" IsVisible="{Binding IsCollection1525Found}" />
             <ComboBoxItem Content="Kingdom Hearts 1" IsVisible="{Binding IsCollection1525Found}" />
             <ComboBoxItem Content="Birth by Sleep" IsVisible="{Binding IsCollection1525Found}" />

@@ -191,8 +191,8 @@
   <SolidColorBrush x:Key="RadioButtonOuterEllipseCheckedFillPressed" Color="{DynamicResource SystemAccentColorDark1}" />
   <SolidColorBrush x:Key="SliderThumbBackgroundPointerOver" Color="{DynamicResource SystemAccentColorLight1}" />
   <SolidColorBrush x:Key="SliderThumbBackgroundPressed" Color="{DynamicResource SystemAccentColorDark1}" />
-  <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="{DynamicResource SystemAccentColorLight1}" />
-  <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="{DynamicResource SystemAccentColorDark1}" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOnPointerOver" Color="#d9b8bb26" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOnPressed" Color="#b3b8bb26" />
   <SolidColorBrush x:Key="ToggleSwitchStrokeOnPointerOver" Color="{DynamicResource SystemAccentColorLight1}" />
   <SolidColorBrush x:Key="ToggleSwitchStrokeOnPressed" Color="{DynamicResource SystemAccentColorDark1}" />
   <SolidColorBrush x:Key="ScrollBarTrackFill" Color="#32302f" Opacity="0.9" />
@@ -444,17 +444,17 @@
   <SolidColorBrush x:Key="ToggleSwitchStrokeOffPointerOver" Color="#ccfbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchStrokeOffPressed" Color="#fbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchStrokeOffDisabled" Color="#66fbf1c7" />
-  <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="{DynamicResource SystemAccentColor}" />
+  <SolidColorBrush x:Key="ToggleSwitchFillOn" Color="#b8bb26" />
   <SolidColorBrush x:Key="ToggleSwitchFillOnDisabled" Color="#33fbf1c7" />
-  <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#fbf1c7" />
+  <SolidColorBrush x:Key="ToggleSwitchStrokeOn" Color="#b8bb26" />
   <SolidColorBrush x:Key="ToggleSwitchStrokeOnDisabled" Color="#66fbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchKnobFillOff" Color="#fbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPointerOver" Color="#fbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchKnobFillOffPressed" Color="#fbf1c7" />
   <SolidColorBrush x:Key="ToggleSwitchKnobFillOffDisabled" Color="#66fbf1c7" />
-  <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#fbf1c7" />
-  <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#fbf1c7" />
-  <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#fbf1c7" />
+  <SolidColorBrush x:Key="ToggleSwitchKnobFillOn" Color="#141617" />
+  <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPointerOver" Color="#141617" />
+  <SolidColorBrush x:Key="ToggleSwitchKnobFillOnPressed" Color="#141617" />
   <SolidColorBrush x:Key="ToggleSwitchKnobFillOnDisabled" Color="#33fbf1c7" />
   <SolidColorBrush x:Key="ToolTipForeground" Color="#fbf1c7" />
   <SolidColorBrush x:Key="ToolTipBackground" Color="#32302f" />

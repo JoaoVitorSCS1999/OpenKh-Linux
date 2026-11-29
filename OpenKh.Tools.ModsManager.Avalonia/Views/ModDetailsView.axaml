@@ -4,28 +4,38 @@
              xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
              x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.ModDetailsView"
              x:DataType="vm:ModViewModel">
-  <StackPanel Spacing="6">
-    <TextBlock x:Name="DetailsTitle" Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" />
-    <StackPanel IsVisible="{Binding IsHosted}" Spacing="4">
-      <HyperlinkButton Content="{Binding Author}" NavigateUri="{Binding AuthorUrl}" Padding="0" />
-      <StackPanel IsVisible="{Binding IsUpdateAvailable}" Spacing="4">
-        <TextBlock Text="{Binding UpdateText}" />
-        <Button Content="Download updates" Command="{Binding UpdateCommand}" />
+  <StackPanel Spacing="10">
+    <TextBlock x:Name="DetailsTitle" Classes="h1" Text="{Binding Name}" TextWrapping="Wrap" />
+    <WrapPanel>
+      <Border Classes="tag" Margin="0,0,6,4" IsVisible="{Binding IsHosted}"><TextBlock Text="GitHub" /></Border>
+      <Border Classes="tag" Margin="0,0,6,4" IsVisible="{Binding IsLocal}"><TextBlock Text="Local" /></Border>
+      <Border Classes="tag" Margin="0,0,6,4" IsVisible="{Binding IsCollection}"><TextBlock Text="Collection" /></Border>
+      <Border Classes="tag" Margin="0,0,6,4" IsVisible="{Binding IsUpdateAvailable}"><TextBlock Text="Update available" /></Border>
+    </WrapPanel>
+    <HyperlinkButton IsVisible="{Binding IsHosted}" Content="{Binding Author}" NavigateUri="{Binding AuthorUrl}" Padding="0"
+                     Foreground="{DynamicResource LinkBrush}" />
+    <TextBlock IsVisible="{Binding IsLocal}" Text="{Binding Author}" Classes="muted" />
+    <Border Classes="card" Padding="12" IsVisible="{Binding IsUpdateAvailable}">
+      <StackPanel Spacing="8">
+        <TextBlock Text="{Binding UpdateText}" TextWrapping="Wrap" />
+        <Button Classes="primary" Content="Download updates" Command="{Binding UpdateCommand}" />
       </StackPanel>
-    </StackPanel>
-    <Image MaxWidth="256" MaxHeight="144" HorizontalAlignment="Left" IsVisible="{Binding HasPreview}"
-           Source="{Binding PreviewPath, Converter={x:Static v:PathToBitmapConverter.Instance}}" />
+    </Border>
+    <Border CornerRadius="8" ClipToBounds="True" HorizontalAlignment="Left" IsVisible="{Binding HasPreview}">
+      <Image MaxHeight="220" Stretch="Uniform"
+             Source="{Binding PreviewPath, Converter={x:Static v:PathToBitmapConverter.Instance}}" />
+    </Border>
     <TextBlock Text="{Binding Description}" TextWrapping="Wrap" />
-    <StackPanel IsVisible="{Binding IsHosted}" Orientation="Horizontal" Spacing="12">
-      <HyperlinkButton Content="Mod source code" NavigateUri="{Binding SourceUrl}" Padding="0" />
-      <HyperlinkButton Content="Report bug" NavigateUri="{Binding ReportBugUrl}" Padding="0" />
+    <StackPanel IsVisible="{Binding IsHosted}" Orientation="Horizontal" Spacing="16">
+      <HyperlinkButton Content="Mod source code" NavigateUri="{Binding SourceUrl}" Padding="0" Foreground="{DynamicResource LinkBrush}" />
+      <HyperlinkButton Content="Report bug" NavigateUri="{Binding ReportBugUrl}" Padding="0" Foreground="{DynamicResource LinkBrush}" />
     </StackPanel>
-    <TextBlock IsVisible="{Binding IsLocal}" FontStyle="Italic" TextWrapping="Wrap"
+    <TextBlock IsVisible="{Binding IsLocal}" Classes="muted" FontStyle="Italic" TextWrapping="Wrap"
                Text="This mod is available only locally and it is not linked to any GitHub repository." />
     <Button Content="Collection Settings" IsVisible="{Binding IsCollection}" Command="{Binding CollectionSettingsCommand}"
             ToolTip.Tip="Control which optional mod files are patched for this collection." />
     <Expander Header="Files to patch">
-      <SelectableTextBlock Text="{Binding FilesToPatch}" TextWrapping="Wrap" />
+      <SelectableTextBlock Text="{Binding FilesToPatch}" TextWrapping="Wrap" FontFamily="monospace" FontSize="12" />
     </Expander>
   </StackPanel>
 </UserControl>

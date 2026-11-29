@@ -23,8 +23,9 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Views
                 if (screen != null)
                     WindowBoundsService.Restore(this, ConfigurationService.MainWindowBounds, screen.WorkingArea);
             };
-            Closing += (_, _) => ConfigurationService.MainWindowBounds =
-                WindowBoundsService.Capture(this, ConfigurationService.MainWindowBounds?.DetailsWidth ?? 0);
+            Closing += (_, _) => ConfigurationService.MainWindowBounds = WindowBoundsService.Capture(this,
+                _pages.TryGetValue(AppPage.Mods, out var mods) && mods is ModsPage page && page.DetailsWidth > 0
+                    ? page.DetailsWidth : ConfigurationService.MainWindowBounds?.DetailsWidth ?? 0);
         }
 
         protected override void OnDataContextChanged(EventArgs e)

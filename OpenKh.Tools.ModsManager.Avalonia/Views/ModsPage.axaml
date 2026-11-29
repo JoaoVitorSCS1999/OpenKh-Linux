@@ -4,5 +4,105 @@
              xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
              x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.ModsPage"
              x:DataType="vm:MainViewModel">
-  <v:ModManagerView x:Name="Body" />
+  <Grid x:Name="Columns" ColumnDefinitions="64*,Auto,36*">
+    <!-- The list: search, Install, then the mods in Build priority order -->
+    <DockPanel Margin="20,16,12,12">
+      <Grid DockPanel.Dock="Top" ColumnDefinitions="*,Auto" Margin="0,0,0,10">
+        <TextBox Classes="search" Text="{Binding SearchText}" Watermark="Search mods…">
+          <TextBox.InnerLeftContent>
+            <PathIcon Data="{StaticResource IconSearch}" Margin="10,0,2,0" Foreground="{DynamicResource GrayBrush}" />
+          </TextBox.InnerLeftContent>
+        </TextBox>
+        <Button Grid.Column="1" Classes="primary" Margin="8,0,0,0" Command="{Binding AddModCommand}"
+                ToolTip.Tip="Install a new mod (Insert)">
+          <StackPanel Orientation="Horizontal" Spacing="6">
+            <PathIcon Data="{StaticResource IconPlus}" Foreground="{DynamicResource AccentForegroundBrush}" />
+            <TextBlock Text="Install" VerticalAlignment="Center" />
+          </StackPanel>
+        </Button>
+      </Grid>
+      <TextBlock DockPanel.Dock="Top" Classes="muted" FontSize="12" Margin="4,0,0,4"
+                 Text="Clear the search to reorder" IsVisible="{Binding IsFiltering}" />
+      <TextBlock DockPanel.Dock="Top" Classes="muted" FontSize="12" FontStyle="Italic" Margin="4,0,0,2"
+                 Text="Highest priority" IsVisible="{Binding !IsFiltering}" />
+      <TextBlock DockPanel.Dock="Bottom" Classes="muted" FontSize="12" FontStyle="Italic" Margin="4,2,0,0"
+                 Text="Lowest priority" IsVisible="{Binding !IsFiltering}" />
+      <ListBox x:Name="ModList" Classes="mods" ItemsSource="{Binding VisibleMods}" SelectedItem="{Binding SelectedValue}">
+        <ListBox.KeyBindings>
+          <KeyBinding Gesture="Space" Command="{Binding ToggleSelectedCommand}" />
+        </ListBox.KeyBindings>
+        <ListBox.ContextMenu>
+          <ContextMenu>
+            <MenuItem Header="Move to top" Command="{Binding MoveTopCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconTop}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Move up" InputGesture="Alt+Up" Command="{Binding MoveUpCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconUp}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Move down" InputGesture="Alt+Down" Command="{Binding MoveDownCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconDown}" /></MenuItem.Icon>
+            </MenuItem>
+            <Separator />
+            <MenuItem Header="Open folder" InputGesture="Ctrl+O" Command="{Binding OpenModFolderCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconFolder}" /></MenuItem.Icon>
+            </MenuItem>
+            <MenuItem Header="Delete" InputGesture="Delete" Command="{Binding RemoveModCommand}">
+              <MenuItem.Icon><PathIcon Data="{StaticResource IconTrash}" /></MenuItem.Icon>
+            </MenuItem>
+          </ContextMenu>
+        </ListBox.ContextMenu>
+        <ListBox.ItemTemplate>
+          <DataTemplate x:DataType="vm:ModViewModel">
+            <Grid ColumnDefinitions="Auto,Auto,*,Auto" MinHeight="48">
+              <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="" OffContent="" MinWidth="0"
+                            VerticalAlignment="Center" ToolTip.Tip="Use this mod in the next Build" />
+              <Border Grid.Column="1" Width="44" Height="44" CornerRadius="6" ClipToBounds="True" Margin="4,0,12,0"
+                      Background="{DynamicResource Bg2Brush}" VerticalAlignment="Center">
+                <Image Source="{Binding IconPath, Converter={x:Static v:PathToBitmapConverter.Instance}}" Stretch="UniformToFill" />
+              </Border>
+              <StackPanel Grid.Column="2" VerticalAlignment="Center" Spacing="2">
+                <TextBlock Text="{Binding Name}" FontWeight="Bold" TextTrimming="CharacterEllipsis" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                  <TextBlock Text="{Binding Author}" Classes="muted" FontSize="12.5" />
+                  <Border Classes="tag" IsVisible="{Binding IsUpdateAvailable}">
+                    <TextBlock Text="Update available" />
+                  </Border>
+                </StackPanel>
+              </StackPanel>
+              <!-- Reorder buttons on the selected row -->
+              <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center" Spacing="2"
+                          IsVisible="{Binding $parent[ListBoxItem].IsSelected}">
+                <Button Classes="icon" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).MoveTopCommand}" ToolTip.Tip="Move to top">
+                  <PathIcon Data="{StaticResource IconTop}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).MoveUpCommand}" ToolTip.Tip="Move up (Alt+Up)">
+                  <PathIcon Data="{StaticResource IconUp}" />
+                </Button>
+                <Button Classes="icon" Command="{Binding $parent[UserControl].((vm:MainViewModel)DataContext).MoveDownCommand}" ToolTip.Tip="Move down (Alt+Down)">
+                  <PathIcon Data="{StaticResource IconDown}" />
+                </Button>
+              </StackPanel>
+            </Grid>
+          </DataTemplate>
+        </ListBox.ItemTemplate>
+      </ListBox>
+    </DockPanel>
+
+    <GridSplitter Grid.Column="1" Width="5" ResizeDirection="Columns" Background="{DynamicResource Bg1Brush}" />
+
+    <!-- Details of the selected mod -->
+    <Border Grid.Column="2" x:Name="DetailsPanel" MinWidth="260" Background="{DynamicResource Bg0hBrush}">
+      <Panel Margin="20,18">
+        <StackPanel IsVisible="{Binding IsModUnselected}" Spacing="12">
+          <TextBlock Classes="h1" Text="Welcome" />
+          <TextBlock TextWrapping="Wrap" Classes="muted" Text="Select a mod to see its details here." />
+          <TextBlock TextWrapping="Wrap" Text="To add a new mod, click Install. A simple mod to try is 'OpenKH/mod-template'." />
+          <TextBlock TextWrapping="Wrap" Text="Switch on the mods you want, then press Play to build them and start the game. A Build is only needed when a mod or the selection changes; if unsure, just press Play." />
+        </StackPanel>
+        <ScrollViewer IsVisible="{Binding IsModSelected}">
+          <v:ModDetailsView DataContext="{Binding SelectedValue}" />
+        </ScrollViewer>
+      </Panel>
+    </Border>
+  </Grid>
 </UserControl>

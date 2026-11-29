@@ -98,6 +98,16 @@ def accent_colors(accent, dark):
     }
 
 
+def app_overrides(c):
+    """Fluent keys the app sets itself in the Gruvbox themes (the switch's "on" is the theme's green)."""
+    on = c["On"]
+    return {
+        "ToggleSwitchFillOn": on, "ToggleSwitchFillOnPointerOver": alpha(on, 0xd9), "ToggleSwitchFillOnPressed": alpha(on, 0xb3),
+        "ToggleSwitchStrokeOn": on, "ToggleSwitchKnobFillOn": c["Bg0h"], "ToggleSwitchKnobFillOnPointerOver": c["Bg0h"],
+        "ToggleSwitchKnobFillOnPressed": c["Bg0h"],
+    }
+
+
 def section(path, dark):
     """The light ("Default") or "Dark" theme dictionary of a Fluent resource file."""
     root = ET.parse(path).getroot()
@@ -109,7 +119,7 @@ def section(path, dark):
     raise SystemExit(f"no theme section in {path}")
 
 
-def overrides(fluent_dir, dark, colors):
+def overrides(fluent_dir, dark, colors, fixed):
     brushes, aliases = {}, {}
     for name in ("BaseResources.xaml", "FluentControlResources.xaml"):
         for e in section(os.path.join(fluent_dir, name), dark):
@@ -138,7 +148,7 @@ def overrides(fluent_dir, dark, colors):
         definition = brushes.get(key) or resolve_alias(key)
         if definition is None:
             continue
-        color = color_attr(definition[0])
+        color = fixed.get(key) or color_attr(definition[0])
         if color is None:
             continue
         opacity = f' Opacity="{definition[1]}"' if definition[1] else ""
@@ -175,7 +185,7 @@ def main():
             accents = accent_colors(c["Accent"], dark)
             fl = list(head)
             fl += [f'  <Color x:Key="{k}">{v}</Color>' for k, v in {**colors, **accents}.items()]
-            fl += overrides(fluent_dir, dark, colors)
+            fl += overrides(fluent_dir, dark, colors, app_overrides(c))
             fl.append("</ResourceDictionary>")
             write(os.path.join(OUT, "Fluent", name + ".axaml"), fl)
 

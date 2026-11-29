@@ -128,5 +128,62 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             _vm.GameIndex = 3;
             Assert.Equal(3, _vm.ModsList.Count);
         }
+
+        [Fact]
+        public void Search_FiltersByNameOrAuthor_KeepsOrder()
+        {
+            var order = _vm.ModsList.ToList();
+            _vm.SearchText = "TITLE";
+            Assert.Equal(new[] { Mod("c") }, _vm.VisibleMods);
+            _vm.SearchText = "tester";
+            Assert.Equal(order, _vm.VisibleMods);
+            _vm.SearchText = "zzz";
+            Assert.Empty(_vm.VisibleMods);
+            _vm.SearchText = "";
+            Assert.Equal(order, _vm.VisibleMods);
+            Assert.False(_vm.IsFiltering);
+        }
+
+        [Fact]
+        public void Filter_DisablesReorder()
+        {
+            var order = _vm.ModsList.Select(m => m.Source).ToList();
+            foreach (var m in _vm.ModsList) m.Enabled = true;
+            var enabled = ConfigurationService.EnabledMods.ToList();
+            _vm.SelectedValue = _vm.ModsList[1];
+            _vm.SearchText = "a";
+            Assert.True(_vm.IsFiltering);
+            Assert.False(_vm.MoveUpCommand.CanExecute(null));
+            Assert.False(_vm.MoveDownCommand.CanExecute(null));
+            Assert.False(_vm.MoveTopCommand.CanExecute(null));
+            Assert.Equal(order, _vm.ModsList.Select(m => m.Source));
+            Assert.Equal(enabled, ConfigurationService.EnabledMods);
+            _vm.SearchText = "";
+            _vm.SelectedValue = _vm.ModsList[1];
+            Assert.True(_vm.MoveUpCommand.CanExecute(null));
+        }
+
+        [Fact]
+        public void Filter_DoesNotChangeEnabled()
+        {
+            Mod("b").Enabled = true;
+            var before = ConfigurationService.EnabledMods.ToList();
+            _vm.SearchText = "c";
+            _vm.SearchText = "";
+            Assert.Equal(before, ConfigurationService.EnabledMods);
+            Assert.True(Mod("b").Enabled);
+        }
+
+        [Fact]
+        public void VisibleMods_FollowsMovesAndReload()
+        {
+            _vm.SelectedValue = _vm.ModsList[2];
+            _vm.MoveTopCommand.Execute(null);
+            Assert.Equal(_vm.ModsList, _vm.VisibleMods);
+            Assert.Same(_vm.ModsList[0], _vm.SelectedValue);
+            _vm.SearchText = "title";
+            _vm.ReloadModsList();
+            Assert.Equal(new[] { Mod("c") }, _vm.VisibleMods);
+        }
     }
 }
