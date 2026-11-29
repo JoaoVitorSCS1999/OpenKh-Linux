@@ -22,7 +22,21 @@ ln -s /usr/lib/openkh-mods-manager/openkh-mods-manager "$PKG/usr/bin/openkh-mods
 ln -s /usr/lib/openkh-mods-manager/openkh-mods "$PKG/usr/bin/openkh-mods"
 install -m644 "$HERE/openkh-mods-manager.desktop" "$PKG/usr/share/applications/"
 install -m644 "$HERE/openkh-mods-manager.png" "$PKG/usr/share/icons/hicolor/256x256/apps/"
-install -m644 "$ROOT/LICENSE" "$ROOT/NOTICE" "$PKG/usr/share/doc/openkh-mods-manager/"
+install -m644 "$ROOT/LICENSE" "$ROOT/NOTICE" "$HERE/THIRD-PARTY.md" "$PKG/usr/share/doc/openkh-mods-manager/"
+cat > "$PKG/usr/share/doc/openkh-mods-manager/copyright" <<COPYRIGHT
+Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
+Upstream-Name: OpenKH Mods Manager for Linux
+Source: https://github.com/JoaoVitorSCS1999/OpenKh-Linux
+
+Files: *
+Copyright: OpenKH Team and Contributors
+License: Apache-2.0
+ See /usr/share/doc/openkh-mods-manager/LICENSE and NOTICE.
+
+Files: usr/lib/openkh-mods-manager/*.dll
+Comment: OpenKH Panacea and the libraries it loads in the game, from OpenKH's release; see THIRD-PARTY.md and
+ /usr/lib/openkh-mods-manager/licenses/.
+COPYRIGHT
 SIZE="$(du -sk "$PKG/usr" | cut -f1)"
 cat > "$PKG/DEBIAN/control" <<CONTROL
 Package: openkh-mods-manager

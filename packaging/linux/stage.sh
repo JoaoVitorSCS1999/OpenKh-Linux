@@ -32,7 +32,9 @@ if [ -z "$PANACEA_FROM" ]; then
     TAG="$(cat "$HERE/panacea-release.txt")"
     PANACEA_FROM="$ROOT/target/panacea"
     mkdir -p "$PANACEA_FROM"
-    curl -sSL -o "$ROOT/target/openkh.zip" "https://github.com/OpenKH/OpenKh/releases/download/$TAG/openkh.zip"
+    curl -fsSL -o "$ROOT/target/openkh.zip" "https://github.com/OpenKH/OpenKh/releases/download/$TAG/openkh.zip"
+    # Panacea is injected into the game: only the release's known file is used.
+    (cd "$ROOT/target" && sha256sum -c "$HERE/panacea-release.sha256" >&2)
     for dll in $DLLS; do
         unzip -q -j -o "$ROOT/target/openkh.zip" "openkh/Apps/$dll" -d "$PANACEA_FROM"
     done
@@ -41,6 +43,8 @@ fi
 for dll in $DLLS; do
     cp "$PANACEA_FROM/$dll" "$STAGE/"
 done
-cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$STAGE/"
+cp "$ROOT/LICENSE" "$ROOT/NOTICE" "$HERE/THIRD-PARTY.md" "$STAGE/"
+mkdir -p "$STAGE/licenses"
+cp "$ROOT/OpenKh.Research.Panacea/Dependencies/COPYING_BASS_VGMSTREAM" "$ROOT/OpenKh.Research.Panacea/Dependencies/COPYING_VGMSTREAM" "$STAGE/licenses/"
 
 grep -o '<AssemblyVersion>[^<]*' "$ROOT/OpenKh.Tools.ModsManager/OpenKh.Tools.ModsManager.csproj" | cut -d'>' -f2 | sed 's/\.0$//'

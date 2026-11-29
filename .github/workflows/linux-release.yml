@@ -23,6 +23,11 @@ jobs:
       run: |
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
         bash packaging/linux/build-rpm.sh
+    - name: Install the RPM and run openkh-mods
+      run: |
+        dnf install -y target/rpm/RPMS/x86_64/*.rpm
+        openkh-mods --help | head -3
+        rpm -ql openkh-mods-manager | grep -E "^/usr/(bin|share/applications|share/licenses)/"
     - uses: actions/upload-artifact@v4
       with:
         name: rpm
@@ -44,7 +49,8 @@ jobs:
       run: |
         sudo apt-get update -q
         sudo apt-get install -y ./target/deb/*.deb
-        openkh-mods --help | head -3
+        # Without setup-dotnet's DOTNET_ROOT: the apphost must find the runtime apt installed.
+        env -u DOTNET_ROOT openkh-mods --help | head -3
     - uses: actions/upload-artifact@v4
       with:
         name: deb

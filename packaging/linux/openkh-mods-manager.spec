@@ -41,7 +41,7 @@ install -Dm644 %{SOURCE1} %{buildroot}%{_datadir}/applications/%{name}.desktop
 install -Dm644 %{SOURCE2} %{buildroot}%{_datadir}/icons/hicolor/256x256/apps/%{name}.png
 
 %files
-%license LICENSE NOTICE
+%license LICENSE NOTICE THIRD-PARTY.md licenses/COPYING_BASS_VGMSTREAM licenses/COPYING_VGMSTREAM
 %{_libdir}/%{name}/
 %{_bindir}/openkh-mods-manager
 %{_bindir}/openkh-mods
