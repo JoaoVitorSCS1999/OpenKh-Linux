@@ -17,7 +17,7 @@ Source1:        %{name}.desktop
 Source2:        %{name}.png
 BuildArch:      x86_64
 
-Requires:       dotnet-runtime-10.0
+Requires:       (dotnet-runtime-10.0 or dotnet-runtime-9.0 or dotnet-runtime-8.0)
 Requires:       xdg-utils
 Requires:       fontconfig
 Requires:       libX11

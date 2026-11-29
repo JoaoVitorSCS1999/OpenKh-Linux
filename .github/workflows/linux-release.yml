@@ -1,0 +1,70 @@
+# Fork-only: a tag "linux-*" builds the Linux packages (.rpm on Fedora, .deb on Ubuntu) and publishes them
+# as a GitHub pre-release of this fork. Tags are pushed only with the owner's go-ahead.
+name: Linux release
+
+on:
+  push:
+    tags: [ "linux-*" ]
+
+permissions:
+  contents: read
+
+jobs:
+  rpm:
+    runs-on: ubuntu-latest
+    container: registry.fedoraproject.org/fedora:45
+    steps:
+    - name: Tools
+      run: dnf install -y --setopt=install_weak_deps=False dotnet-sdk-10.0 rpm-build git unzip findutils tar curl
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Build the RPM
+      run: |
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        bash packaging/linux/build-rpm.sh
+    - uses: actions/upload-artifact@v4
+      with:
+        name: rpm
+        path: target/rpm/RPMS/x86_64/*.rpm
+
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Build the .deb
+      run: bash packaging/linux/build-deb.sh
+    - name: Install it and run openkh-mods
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y ./target/deb/*.deb
+        openkh-mods --help | head -3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: deb
+        path: target/deb/*.deb
+
+  release:
+    needs: [ rpm, deb ]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+    - uses: actions/checkout@v4
+    - uses: actions/download-artifact@v4
+      with:
+        path: packages
+        merge-multiple: true
+    - name: Publish the pre-release
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        gh release create "$GITHUB_REF_NAME" packages/*.rpm packages/*.deb --prerelease \
+          --title "OpenKH Mods Manager for Linux ($GITHUB_REF_NAME)" \
+          --notes-file packaging/linux/release-notes.md

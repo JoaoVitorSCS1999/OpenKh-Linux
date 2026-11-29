@@ -111,6 +111,30 @@ jobs:
         path: target/rpm/RPMS/x86_64/*.rpm
         retention-days: 14
 
+  deb:
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Setup .NET
+      uses: actions/setup-dotnet@v4
+      with:
+        dotnet-version: 8.0.x
+    - name: Build the .deb
+      run: bash packaging/linux/build-deb.sh
+    - name: Install it and run openkh-mods
+      run: |
+        sudo apt-get update -q
+        sudo apt-get install -y ./target/deb/*.deb
+        dpkg -L openkh-mods-manager | grep -E "^/usr/(bin|share/applications)/"
+        openkh-mods --help | head -3
+    - uses: actions/upload-artifact@v4
+      with:
+        name: openkh-mods-manager-deb-${{ github.sha }}
+        path: target/deb/*.deb
+        retention-days: 14
+
   compare:
     needs: [ linux, windows ]
     runs-on: ubuntu-latest
