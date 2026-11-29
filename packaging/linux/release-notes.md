@@ -1,3 +1,8 @@
+**Native Linux version of the OpenKH Mods Manager.** Unofficial fork, not affiliated with or supported by the OpenKH
+team; report problems at https://github.com/JoaoVitorSCS1999/OpenKh-Linux/issues. OpenKH is the work of Luciano
+Ciccariello (Xeeynamo) and the OpenKH contributors (https://github.com/OpenKH/OpenKh); all credit for it goes to them.
+Free to use under OpenKH's Apache 2.0 license.
+
 Native Linux OpenKH Mods Manager (Avalonia) and `openkh-mods` (the same Mods Manager on the command line), for the
 Kingdom Hearts PC games on Steam. No Wine needed for the Mods Manager; the games still run in Proton.
 
