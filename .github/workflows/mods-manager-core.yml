@@ -35,8 +35,9 @@ jobs:
         dotnet run --project OpenKh.Command.ModsManager -c Release -- --openkh-dir "$dir" build --game recom
         cd "$root/mod"
         # Files byte for byte; the package map (read only by the Mods Manager's own Patch game, with
-        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary.
-        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary. -b: the same
+        # "hash *file" format on Linux and in Git Bash on Windows.
+        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum -b > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
         tr -d '\r' < Recom/patch-package-map.txt | LC_ALL=C sort >> "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
         cat "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
     - name: Upload the fixture Build manifest
@@ -68,8 +69,9 @@ jobs:
         dotnet run --project OpenKh.Command.ModsManager -c Release -- --openkh-dir "$dir" build --game recom
         cd "$root/mod"
         # Files byte for byte; the package map (read only by the Mods Manager's own Patch game, with
-        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary.
-        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary. -b: the same
+        # "hash *file" format on Linux and in Git Bash on Windows.
+        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum -b > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
         tr -d '\r' < Recom/patch-package-map.txt | LC_ALL=C sort >> "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
         cat "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
     - name: Upload the fixture Build manifest
