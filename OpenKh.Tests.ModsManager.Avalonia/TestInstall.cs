@@ -36,11 +36,20 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             return dir;
         }
 
+        /// <summary>Deletes a folder, including Git's read-only object files (Windows refuses to delete those).</summary>
+        public static void DeleteTree(string path)
+        {
+            if (!Directory.Exists(path))
+                return;
+            foreach (var file in Directory.EnumerateFiles(path, "*", SearchOption.AllDirectories))
+                File.SetAttributes(file, FileAttributes.Normal);
+            Directory.Delete(path, true);
+        }
+
         /// <summary>Removes every mod and enabled list of the current game.</summary>
         public static void Clear()
         {
-            if (Directory.Exists(ConfigurationService.InstalledModsPath))
-                Directory.Delete(ConfigurationService.InstalledModsPath, true);
+            DeleteTree(ConfigurationService.InstalledModsPath);
             Directory.CreateDirectory(ConfigurationService.InstalledModsPath);
             ConfigurationService.EnabledMods = Array.Empty<string>();
         }

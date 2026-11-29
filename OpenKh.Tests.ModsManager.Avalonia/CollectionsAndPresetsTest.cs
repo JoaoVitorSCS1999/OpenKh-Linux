@@ -29,8 +29,7 @@ namespace OpenKh.Tests.ModsManager.Avalonia
 
         private static void ClearCollections()
         {
-            if (Directory.Exists(ConfigurationService.InstalledCollectionsPath))
-                Directory.Delete(ConfigurationService.InstalledCollectionsPath, true);
+            TestInstall.DeleteTree(ConfigurationService.InstalledCollectionsPath);
             Directory.CreateDirectory(ConfigurationService.InstalledCollectionsPath);
             ConfigurationService.EnabledCollectionMods = new Dictionary<string, Dictionary<string, bool>>();
         }
