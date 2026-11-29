@@ -1,5 +1,6 @@
-# Fork-only workflow (JoaoVitorSCS1999/OpenKh-Linux): Mods Manager Core tests on Linux and Windows, and the
-# WPF Mods Manager built on Windows as a downloadable artifact. It never publishes a release.
+# Fork-only workflow (JoaoVitorSCS1999/OpenKh-Linux): Mods Manager Core and openkh-mods tests on Linux and
+# Windows, the same fixture built by openkh-mods on both and compared, and the WPF Mods Manager built on
+# Windows as a downloadable artifact. It never publishes a release.
 name: Mods Manager Core
 
 on:
@@ -25,6 +26,24 @@ jobs:
         dotnet-version: 8.0.x
     - name: Test Core
       run: dotnet test OpenKh.Tests.ModsManager.Core -c Release
+    - name: Build the fixture with openkh-mods
+      shell: bash
+      run: |
+        root="$RUNNER_TEMP/fixture"
+        cp -r OpenKh.Tests.ModsManager.Core/Fixtures/build-compare "$root"
+        dir="$root"; if [ "$RUNNER_OS" = "Windows" ]; then dir="$(cygpath -w "$root")"; fi
+        dotnet run --project OpenKh.Command.ModsManager -c Release -- --openkh-dir "$dir" build --game recom
+        cd "$root/mod"
+        # Files byte for byte; the package map (read only by the Mods Manager's own Patch game, with
+        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary.
+        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        tr -d '\r' < Recom/patch-package-map.txt | LC_ALL=C sort >> "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        cat "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+    - name: Upload the fixture Build manifest
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-${{ runner.os }}
+        path: build-${{ runner.os }}.sha1
 
   windows:
     runs-on: windows-latest
@@ -40,6 +59,24 @@ jobs:
       run: dotnet test OpenKh.Tests.ModsManager.Core -c Release
     - name: Build the Launcher (it compiles some Core files by link)
       run: dotnet build OpenKh.Tools.Launcher -c Release
+    - name: Build the fixture with openkh-mods
+      shell: bash
+      run: |
+        root="$RUNNER_TEMP/fixture"
+        cp -r OpenKh.Tests.ModsManager.Core/Fixtures/build-compare "$root"
+        dir="$root"; if [ "$RUNNER_OS" = "Windows" ]; then dir="$(cygpath -w "$root")"; fi
+        dotnet run --project OpenKh.Command.ModsManager -c Release -- --openkh-dir "$dir" build --game recom
+        cd "$root/mod"
+        # Files byte for byte; the package map (read only by the Mods Manager's own Patch game, with
+        # ReadAllLines) by sorted lines, since its order comes from a ConcurrentDictionary.
+        find . -type f ! -name patch-package-map.txt | LC_ALL=C sort | xargs sha1sum > "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        tr -d '\r' < Recom/patch-package-map.txt | LC_ALL=C sort >> "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+        cat "$GITHUB_WORKSPACE/build-$RUNNER_OS.sha1"
+    - name: Upload the fixture Build manifest
+      uses: actions/upload-artifact@v4
+      with:
+        name: build-${{ runner.os }}
+        path: build-${{ runner.os }}.sha1
     - name: Publish the WPF Mods Manager
       run: dotnet publish OpenKh.Tools.ModsManager -c Release -o out/ModsManager /p:DebugType=None /p:DebugSymbols=false
     - name: Upload the WPF Mods Manager
@@ -48,3 +85,14 @@ jobs:
         name: ModsManager-wpf-${{ github.sha }}
         path: out/ModsManager
         retention-days: 14
+
+  compare:
+    needs: [ linux, windows ]
+    runs-on: ubuntu-latest
+    steps:
+    - uses: actions/download-artifact@v4
+      with:
+        pattern: build-*
+        merge-multiple: true
+    - name: Linux and Windows Builds are the same
+      run: diff build-Linux.sha1 build-Windows.sha1 && echo "same Build output"

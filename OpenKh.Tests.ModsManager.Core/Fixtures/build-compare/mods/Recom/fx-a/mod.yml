@@ -1,0 +1,10 @@
+title: Fixture A
+assets:
+- name: dll/fx.dll
+  method: copy
+  source:
+  - name: src/dll/fx.dll
+- name: scripts/deep/er/fx.lua
+  method: copy
+  source:
+  - name: src/scripts/deep/er/fx.lua

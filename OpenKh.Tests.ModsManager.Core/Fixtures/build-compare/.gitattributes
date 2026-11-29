@@ -1,0 +1,2 @@
+# Byte-exact fixture: no line-ending conversion on any OS.
+* -text

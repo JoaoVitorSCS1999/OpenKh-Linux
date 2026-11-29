@@ -1,0 +1,2 @@
+-- fixture lua
+print("a")

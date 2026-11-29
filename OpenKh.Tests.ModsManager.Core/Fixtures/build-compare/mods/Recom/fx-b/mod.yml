@@ -1,0 +1,6 @@
+title: Fixture B
+assets:
+- name: raw/Data.BIN
+  method: copy
+  source:
+  - name: src/raw/Data.BIN
