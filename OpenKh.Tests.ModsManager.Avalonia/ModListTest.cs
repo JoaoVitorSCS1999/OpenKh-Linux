@@ -23,6 +23,8 @@ namespace OpenKh.Tests.ModsManager.Avalonia
 
         public void Dispose()
         {
+            // The update check a game change starts still reads the mods (Windows cannot delete open files).
+            _vm.UpdatesChecked.Wait(TimeSpan.FromSeconds(30));
             TestInstall.Clear();
             GC.SuppressFinalize(this);
         }

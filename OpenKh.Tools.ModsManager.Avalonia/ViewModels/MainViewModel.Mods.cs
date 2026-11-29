@@ -48,11 +48,14 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             InitializeBuild();
         }
 
+        /// <summary>The update check started by the last game change (it runs in the background).</summary>
+        public Task UpdatesChecked { get; private set; } = Task.CompletedTask;
+
         partial void OnGameChangedMods()
         {
             ReloadModsList();
             if (ModsList.Count > 0)
-                _ = FetchUpdates();
+                UpdatesChecked = FetchUpdates();
         }
 
         public void ReloadModsList()
