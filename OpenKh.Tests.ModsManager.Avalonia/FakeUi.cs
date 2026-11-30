@@ -44,6 +44,14 @@ namespace OpenKh.Tests.ModsManager.Avalonia
 
         public void Exit() => Opened.Add("exit");
 
+        public string Clipboard { get; private set; }
+
+        public Task SetClipboard(string text)
+        {
+            Clipboard = text;
+            return Task.CompletedTask;
+        }
+
         public Task OnUi(Action action)
         {
             action();

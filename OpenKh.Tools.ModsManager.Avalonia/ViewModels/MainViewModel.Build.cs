@@ -16,7 +16,6 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
     public partial class MainViewModel
     {
         private const int MaxLogLines = 2000;
-        private bool _isLogVisible;
 
         public AsyncRelayCommand BuildCommand { get; private set; }
         public AsyncRelayCommand BuildFastCommand { get; private set; }
@@ -30,10 +29,36 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
 
         public ObservableCollection<string> LogLines { get; } = new();
 
+        public RelayCommand ClearLogCommand { get; private set; }
+        public AsyncRelayCommand CopyLogCommand { get; private set; }
+
+        /// <summary>The Build log page is shown (a Build shows it; "close" goes back to the mods).</summary>
         public bool IsLogVisible
         {
-            get => _isLogVisible;
-            set => SetProperty(ref _isLogVisible, value);
+            get => CurrentPage == AppPage.BuildLog;
+            set
+            {
+                if (value)
+                    CurrentPage = AppPage.BuildLog;
+                else if (CurrentPage == AppPage.BuildLog)
+                    CurrentPage = AppPage.Mods;
+            }
+        }
+
+        private bool _hasLogActivity;
+
+        /// <summary>New Build log lines arrived while another page was shown (a dot on the sidebar).</summary>
+        public bool HasLogActivity
+        {
+            get => _hasLogActivity;
+            private set => SetProperty(ref _hasLogActivity, value);
+        }
+
+        partial void OnPageShown(AppPage page)
+        {
+            OnPropertyChanged(nameof(IsLogVisible));
+            if (page == AppPage.BuildLog)
+                HasLogActivity = false;
         }
 
         partial void OnBusyChanged()
@@ -60,6 +85,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
                     Directory.Delete(ConfigurationService.CompiledModPath, true);
             });
             CloseLogCommand = new RelayCommand(() => IsLogVisible = false);
+            ClearLogCommand = new RelayCommand(() => LogLines.Clear());
+            CopyLogCommand = new AsyncRelayCommand(() => Ui.SetClipboard(string.Join("\n", LogLines)));
             Log.OnLogDispatch += (ms, tag, message) => AppendLogLine($"[{ms / 1000.0:F3}] {tag} {message}");
             InitializePanaceaSettings();
         }
@@ -100,6 +127,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             }
             foreach (var line in lines)
                 LogLines.Add(line);
+            if (CurrentPage != AppPage.BuildLog)
+                HasLogActivity = true;
         }
 
         private async Task<bool> Build(bool fast)

@@ -162,5 +162,49 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             _vm.FastRestoreCommand.Execute(null);
             Assert.False(Directory.Exists(ConfigurationService.CompiledModPath));
         }
+
+        [Fact]
+        public void BuildLog_DotWhileBuildingAwayFromPage()
+        {
+            _vm.CurrentPage = AppPage.Settings;
+            _vm.AppendLogLine("line");
+            _vm.FlushLog();
+            Assert.True(_vm.HasLogActivity);
+            _vm.ShowPageCommand.Execute(AppPage.BuildLog);
+            Assert.False(_vm.HasLogActivity);
+            _vm.AppendLogLine("seen");
+            _vm.FlushLog();
+            Assert.False(_vm.HasLogActivity);
+        }
+
+        [Fact]
+        public async Task StartingBuild_ShowsLogPage()
+        {
+            _vm.CurrentPage = AppPage.Mods;
+            await _vm.BuildCommand.ExecuteAsync(null);
+            Assert.Equal(AppPage.BuildLog, _vm.CurrentPage);
+            _vm.CloseLogCommand.Execute(null);
+            Assert.Equal(AppPage.Mods, _vm.CurrentPage);
+        }
+
+        [Fact]
+        public void ClearLog_Empties()
+        {
+            _vm.AppendLogLine("a");
+            _vm.FlushLog();
+            _vm.ClearLogCommand.Execute(null);
+            Assert.Empty(_vm.LogLines);
+        }
+
+        [Fact]
+        public async Task CopyLog_SendsAllLines()
+        {
+            _vm.LogLines.Clear();
+            _vm.AppendLogLine("a");
+            _vm.AppendLogLine("b");
+            _vm.FlushLog();
+            await _vm.CopyLogCommand.ExecuteAsync(null);
+            Assert.Equal("a\nb", _ui.Clipboard);
+        }
     }
 }

@@ -1,3 +1,4 @@
+using Avalonia.Input.Platform;
 using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Platform.Storage;
@@ -78,6 +79,15 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Services
             _ = OnUiThread(() => { ViewLocator.WindowFor(viewModel).Show(Owner); return Task.FromResult(true); });
 
         public void Exit() => _desktop?.Shutdown();
+
+        public Task SetClipboard(string text) =>
+            OnUiThread(async () =>
+            {
+                var clipboard = TopLevel.GetTopLevel(Owner)?.Clipboard;
+                if (clipboard != null)
+                    await clipboard.SetTextAsync(text);
+                return true;
+            });
 
         public Task OnUi(Action action) => Dispatcher.UIThread.InvokeAsync(action).GetTask();
     }

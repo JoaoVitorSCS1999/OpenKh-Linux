@@ -58,8 +58,13 @@
                        IsChecked="{Binding CurrentPage, Converter={x:Static v:PageIsConverter.Instance}, ConverterParameter={x:Static vm:AppPage.Mods}}" />
           <RadioButton Classes="nav" GroupName="pages" Content="Presets"
                        IsChecked="{Binding CurrentPage, Converter={x:Static v:PageIsConverter.Instance}, ConverterParameter={x:Static vm:AppPage.Presets}}" />
-          <RadioButton Classes="nav" GroupName="pages" Content="Build log"
-                       IsChecked="{Binding CurrentPage, Converter={x:Static v:PageIsConverter.Instance}, ConverterParameter={x:Static vm:AppPage.BuildLog}}" />
+          <Panel>
+            <RadioButton Classes="nav" GroupName="pages" Content="Build log"
+                         IsChecked="{Binding CurrentPage, Converter={x:Static v:PageIsConverter.Instance}, ConverterParameter={x:Static vm:AppPage.BuildLog}}" />
+            <!-- New log lines while another page is shown -->
+            <Ellipse Width="8" Height="8" Fill="{DynamicResource AccentBrush}" HorizontalAlignment="Right" Margin="0,0,12,0"
+                     IsHitTestVisible="False" IsVisible="{Binding HasLogActivity}" ToolTip.Tip="New Build log lines" />
+          </Panel>
           <RadioButton Classes="nav" GroupName="pages" Content="Settings"
                        IsChecked="{Binding CurrentPage, Converter={x:Static v:PageIsConverter.Instance}, ConverterParameter={x:Static vm:AppPage.Settings}}" />
         </StackPanel>

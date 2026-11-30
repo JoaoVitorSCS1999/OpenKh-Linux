@@ -20,8 +20,14 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         public AppPage CurrentPage
         {
             get => _currentPage;
-            set => SetProperty(ref _currentPage, value);
+            set
+            {
+                if (SetProperty(ref _currentPage, value))
+                    OnPageShown(value);
+            }
         }
+
+        partial void OnPageShown(AppPage page);
 
         public RelayCommand<AppPage> ShowPageCommand => _showPageCommand ??= new RelayCommand<AppPage>(page => CurrentPage = page);
     }

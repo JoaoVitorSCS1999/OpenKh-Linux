@@ -18,6 +18,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Services
         /// <summary>Shows the window of a view-model without waiting.</summary>
         void Show(object viewModel);
         void Exit();
+        /// <summary>Puts text on the desktop's clipboard.</summary>
+        Task SetClipboard(string text);
         /// <summary>Runs an action on the UI thread.</summary>
         Task OnUi(Action action);
     }
