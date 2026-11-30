@@ -81,6 +81,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             {
                 SetProperty(ref _page, value);
                 OnPropertyChanged(nameof(PageTitle));
+                OnPropertyChanged(nameof(PageNumber));
+                OnPropertyChanged(nameof(StepText));
                 OnPropertyChanged(nameof(PageDescription));
                 foreach (var name in new[] { nameof(IsGameEditionPage), nameof(IsPanaceaPage), nameof(IsLuaBackendPage), nameof(IsGameDataPage), nameof(IsLastPage) })
                     OnPropertyChanged(name);
@@ -89,6 +91,11 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
                     RefreshInstallState();
             }
         }
+
+        /// <summary>The page's place in the wizard, from 1 (the step indicator).</summary>
+        public int PageNumber => System.Array.IndexOf(Order, Page) + 1;
+        public int PageCount => Order.Length;
+        public string StepText => $"Step {PageNumber} of {PageCount}";
 
         public bool IsGameEditionPage => Page == WizardPage.GameEdition;
         public bool IsPanaceaPage => Page == WizardPage.Panacea;

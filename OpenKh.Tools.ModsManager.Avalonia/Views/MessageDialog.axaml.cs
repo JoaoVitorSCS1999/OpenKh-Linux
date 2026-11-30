@@ -3,7 +3,7 @@ using Avalonia.Controls;
 namespace OpenKh.Tools.ModsManager.Avalonia.Views
 {
     /// <summary>A message with OK, or a question with Yes / No (No is the default when closed).</summary>
-    public partial class MessageDialog : Window
+    public partial class MessageDialog : ScaledWindow
     {
         public MessageDialog() => InitializeComponent();
 

@@ -4,7 +4,7 @@
                 xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
                 x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.SetupWizardWindow"
                 x:DataType="vm:SetupWizardViewModel"
-                Title="{Binding Title}" Width="440" Height="620" CanResize="False"
+                Title="{Binding Title}" Width="600" Height="680" MinWidth="520" MinHeight="560"
                 WindowStartupLocation="CenterOwner">
   <v:DialogWindow.Styles>
     <Style Selector="TextBlock.text">
@@ -16,20 +16,30 @@
     </Style>
   </v:DialogWindow.Styles>
   <DockPanel>
-    <Border DockPanel.Dock="Top" Padding="12,10" Background="{DynamicResource SystemControlBackgroundChromeMediumLowBrush}">
-      <StackPanel>
-        <TextBlock Text="{Binding PageTitle}" FontWeight="Bold" FontSize="15" TextWrapping="Wrap" />
-        <TextBlock Text="{Binding PageDescription}" TextWrapping="Wrap" />
+    <Border DockPanel.Dock="Top" Padding="24,18,24,14" Background="{DynamicResource Bg0hBrush}"
+            BorderBrush="{DynamicResource Bg1Brush}" BorderThickness="0,0,0,1">
+      <StackPanel Spacing="6">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Text="{Binding StepText}" Classes="muted" FontSize="12" />
+        </Grid>
+        <ProgressBar Minimum="0" Maximum="{Binding PageCount}" Value="{Binding PageNumber}" Height="4" MinHeight="4"
+                     Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource Bg1Brush}" />
+        <TextBlock Text="{Binding PageTitle}" Classes="h1" TextWrapping="Wrap" Margin="0,6,0,0" />
+        <TextBlock Text="{Binding PageDescription}" Classes="muted" TextWrapping="Wrap" />
       </StackPanel>
     </Border>
-    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Spacing="6" Margin="12,8">
-      <Button Content="&lt; Back" Command="{Binding BackCommand}" MinWidth="72" />
-      <Button Content="Next &gt;" Command="{Binding NextCommand}" MinWidth="72" IsVisible="{Binding !IsLastPage}" IsDefault="True" />
-      <Button Content="Finish" Command="{Binding FinishCommand}" MinWidth="72" IsVisible="{Binding IsLastPage}" IsDefault="True" />
-      <Button Content="Cancel" Command="{Binding CancelCommand}" MinWidth="72" IsEnabled="{Binding IsNotExtracting}" />
-    </StackPanel>
+    <Border DockPanel.Dock="Bottom" Padding="24,12" BorderBrush="{DynamicResource Bg1Brush}" BorderThickness="0,1,0,0">
+      <Grid ColumnDefinitions="Auto,*,Auto,Auto">
+        <Button Classes="ghost" Content="Cancel" Command="{Binding CancelCommand}" MinWidth="80" IsEnabled="{Binding IsNotExtracting}" />
+        <Button Grid.Column="2" Content="Back" Command="{Binding BackCommand}" MinWidth="80" Margin="0,0,8,0" />
+        <Panel Grid.Column="3">
+          <Button Classes="primary" Content="Next" Command="{Binding NextCommand}" MinWidth="96" IsVisible="{Binding !IsLastPage}" IsDefault="True" HorizontalContentAlignment="Center" />
+          <Button Classes="primary" Content="Finish" Command="{Binding FinishCommand}" MinWidth="96" IsVisible="{Binding IsLastPage}" IsDefault="True" HorizontalContentAlignment="Center" />
+        </Panel>
+      </Grid>
+    </Border>
 
-    <ScrollViewer Padding="12,8">
+    <ScrollViewer Padding="24,16">
       <Panel>
         <!-- Game edition -->
         <StackPanel IsVisible="{Binding IsGameEditionPage}" Spacing="4">

@@ -184,5 +184,32 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             Assert.Equal(2, ConfigurationService.GameEdition);
             Assert.True(_vm.IsClosed);
         }
+
+        [Fact]
+        public void Wizard_PageNumberFollowsNavigation()
+        {
+            MakeGameValid();
+            _vm.PcReleaseLocation = _game;
+            Assert.Equal(1, _vm.PageNumber);
+            Assert.Equal(5, _vm.PageCount);
+            _vm.NextCommand.Execute(null);
+            _vm.NextCommand.Execute(null);
+            Assert.Equal(3, _vm.PageNumber);
+            Assert.Equal("Step 3 of 5", _vm.StepText);
+            _vm.BackCommand.Execute(null);
+            Assert.Equal(2, _vm.PageNumber);
+        }
+
+        [Fact]
+        public void Wizard_IsResizable()
+        {
+            var (resizable, minWidth) = MainWindowTest.Session.Dispatch(() =>
+            {
+                var w = new OpenKh.Tools.ModsManager.Avalonia.Views.SetupWizardWindow { DataContext = _vm };
+                return (w.CanResize, w.MinWidth);
+            }, CancellationToken.None).Result;
+            Assert.True(resizable);
+            Assert.Equal(520, minWidth);
+        }
     }
 }

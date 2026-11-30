@@ -5,15 +5,15 @@
                 x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.CollectionSettingsWindow"
                 x:DataType="vm:CollectionSettingsViewModel"
                 Title="Collection Settings" Width="640" Height="420" WindowStartupLocation="CenterOwner">
-  <Grid ColumnDefinitions="2*,10,*" Margin="8">
-    <ListBox ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
+  <Grid ColumnDefinitions="2*,16,*" Margin="16">
+    <ListBox Classes="mods" ItemsSource="{Binding Options}" SelectedItem="{Binding Selected}">
       <ListBox.ItemTemplate>
         <DataTemplate x:DataType="vm:CollectionOptionViewModel">
           <StackPanel Orientation="Horizontal" Spacing="6">
-            <CheckBox IsChecked="{Binding Enabled}" VerticalAlignment="Center" />
+            <ToggleSwitch IsChecked="{Binding Enabled}" OnContent="" OffContent="" MinWidth="0" VerticalAlignment="Center" />
             <StackPanel VerticalAlignment="Center">
               <TextBlock Text="{Binding Name}" FontWeight="Bold" />
-              <TextBlock Text="{Binding Author}" />
+              <TextBlock Text="{Binding Author}" Classes="muted" />
             </StackPanel>
           </StackPanel>
         </DataTemplate>
@@ -22,11 +22,11 @@
     <Panel Grid.Column="2">
       <StackPanel IsVisible="{Binding IsOptionUnselected}" Spacing="8">
         <TextBlock TextWrapping="Wrap" Text="The selected mod info will be displayed here." />
-        <TextBlock TextWrapping="Wrap" Text="To have a mod included in patching tick the box next to it." />
-        <TextBlock TextWrapping="Wrap" Text="After selecting the mods you wish to run with close this window and follow your normal 'Build' process with either the 'Build' or 'Build and Run' commands." />
+        <TextBlock TextWrapping="Wrap" Text="To have a mod included in patching, switch it on." />
+        <TextBlock TextWrapping="Wrap" Text="Then close this window and press Play (or Build only) as usual." />
       </StackPanel>
       <StackPanel IsVisible="{Binding IsOptionSelected}">
-        <TextBlock Text="{Binding Selected.Name}" FontWeight="Bold" TextWrapping="Wrap" />
+        <TextBlock Text="{Binding Selected.Name}" Classes="h1" FontSize="16" TextWrapping="Wrap" />
         <TextBlock Text="{Binding Selected.Author}" TextWrapping="Wrap" />
       </StackPanel>
     </Panel>

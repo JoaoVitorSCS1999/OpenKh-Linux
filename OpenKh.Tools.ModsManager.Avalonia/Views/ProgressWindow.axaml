@@ -4,11 +4,12 @@
                 xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
                 x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.ProgressWindow"
                 x:DataType="vm:ProgressViewModel"
-                Title="{Binding Title}" Width="400" SizeToContent="Height" CanResize="False"
+                Title="{Binding Title}" Width="460" SizeToContent="Height" CanResize="False"
                 WindowStartupLocation="CenterOwner">
-  <StackPanel Margin="12" Spacing="8">
-    <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" FontWeight="Bold" />
-    <ProgressBar Minimum="0" Maximum="1" Value="{Binding ProgressValue}" Height="16" />
-    <TextBlock Text="{Binding ProgressText}" TextWrapping="Wrap" />
+  <StackPanel Margin="20" Spacing="10">
+    <TextBlock Text="{Binding Heading}" TextWrapping="Wrap" Classes="h1" FontSize="16" />
+    <ProgressBar Minimum="0" Maximum="1" Value="{Binding ProgressValue}" Height="8" MinHeight="8"
+                 Foreground="{DynamicResource AccentBrush}" Background="{DynamicResource Bg1Brush}" />
+    <TextBlock Text="{Binding ProgressText}" TextWrapping="Wrap" Classes="muted" />
   </StackPanel>
 </v:DialogWindow>
