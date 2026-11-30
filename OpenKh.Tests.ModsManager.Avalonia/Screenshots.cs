@@ -83,6 +83,58 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
     
         [Fact]
+        public void ThemesAndSizes()
+        {
+            if (string.IsNullOrEmpty(Folder))
+                return;
+            Directory.CreateDirectory(Folder);
+            ConfigurationService.LaunchGame = "Recom";
+            TestInstall.Clear();
+            TestInstall.AddMod("KH1-in-ReCom", "KH1 Combat in Re:Chain of Memories", ("dll/kh1-recom.dll", "x"));
+            TestInstall.AddMod("ReCoM - 60 FPS Script", "ReCoM - 60 FPS Script", ("scripts/recom_cutscene60.lua", "y"));
+            TestInstall.AddMod("HD Textures", "HD Textures", ("raw/a.bin", "z"));
+            try
+            {
+                MainWindowTest.Session.Dispatch(() =>
+                {
+                    MainWindow Open(int width, int height)
+                    {
+                        var vm = new MainViewModel(new FakeUi());
+                        vm.ReloadModsList();
+                        vm.ModsList[0].Enabled = true;
+                        vm.ModsList[2].Enabled = true;
+                        var window = new MainWindow { DataContext = vm };
+                        window.Show();
+                        window.Width = width;
+                        window.Height = height;
+                        vm.SelectedValue = vm.ModsList[0];
+                        return window;
+                    }
+                    foreach (var theme in new[] { "gruvbox-dark", "gruvbox-dark-hard", "gruvbox-light", "light", "dark" })
+                    {
+                        OpenKh.Tools.ModsManager.Avalonia.Services.ThemeService.Apply(theme);
+                        var window = Open(1100, 700);
+                        Save(window, $"theme-{theme}");
+                        window.Close();
+                    }
+                    OpenKh.Tools.ModsManager.Avalonia.Services.ThemeService.Apply("gruvbox-dark");
+                    var big = Open(1920, 1040);
+                    Save(big, "size-1920x1040");
+                    big.Close();
+                    OpenKh.Tools.ModsManager.Avalonia.Services.InterfaceScale.Set(1.5);
+                    var scaled = Open(1600, 1000);
+                    Save(scaled, "scale-150");
+                    scaled.Close();
+                    OpenKh.Tools.ModsManager.Avalonia.Services.InterfaceScale.Reset();
+                }, CancellationToken.None).Wait();
+            }
+            finally
+            {
+                TestInstall.Clear();
+            }
+        }
+
+        [Fact]
         public void Dialogs()
         {
             if (string.IsNullOrEmpty(Folder))
