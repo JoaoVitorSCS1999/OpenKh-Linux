@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using OpenKh.Tools.ModsManager.Avalonia.Services;
 using OpenKh.Tools.ModsManager.Services;
@@ -7,8 +8,8 @@ using System.Threading.Tasks;
 
 namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
 {
-    /// <summary>"Presets": save, apply and remove named sets of enabled mods.</summary>
-    public class PresetsViewModel : DialogViewModel
+    /// <summary>The Presets page: save, apply and remove named sets of enabled mods.</summary>
+    public class PresetsViewModel : ObservableObject
     {
         private readonly IUiServices _ui;
         private readonly MainViewModel _main;
@@ -23,7 +24,6 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             SaveCommand = new RelayCommand(Save, () => !string.IsNullOrWhiteSpace(NewName));
             ApplyCommand = new AsyncRelayCommand(Apply, () => SelectedPreset != null);
             RemoveCommand = new AsyncRelayCommand(Remove, () => SelectedPreset != null);
-            CloseCommand = new RelayCommand(() => Close(false));
         }
 
         public ObservableCollection<string> PresetList { get; }
@@ -52,7 +52,6 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         public RelayCommand SaveCommand { get; }
         public AsyncRelayCommand ApplyCommand { get; }
         public AsyncRelayCommand RemoveCommand { get; }
-        public RelayCommand CloseCommand { get; }
 
         private void Save()
         {
@@ -74,7 +73,7 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             _main.ReloadModsList();
             if (_main.ModsList.Count > 0)
                 _ = _main.FetchUpdates();
-            Close(true);
+            _main.CurrentPage = AppPage.Mods;
         }
 
         private async Task Remove()

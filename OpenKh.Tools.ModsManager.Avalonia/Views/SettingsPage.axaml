@@ -1,10 +1,116 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:OpenKh.Tools.ModsManager.Avalonia.ViewModels"
-             xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
              x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.SettingsPage"
              x:DataType="vm:MainViewModel">
-  <StackPanel Margin="24" Spacing="12">
-    <TextBlock Classes="h1" Text="Settings" />
-  </StackPanel>
+  <UserControl.Styles>
+    <Style Selector="Grid.row">
+      <Setter Property="Margin" Value="0,4" />
+    </Style>
+    <Style Selector="Button.link">
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource LinkBrush}" />
+      <Setter Property="Padding" Value="0,3" />
+    </Style>
+  </UserControl.Styles>
+  <ScrollViewer>
+    <StackPanel Margin="24,20" Spacing="14" MaxWidth="760" HorizontalAlignment="Left">
+      <TextBlock Classes="h1" Text="Settings" />
+
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="APPEARANCE" />
+          <Grid Classes="row" ColumnDefinitions="160,*">
+            <TextBlock Text="Theme" VerticalAlignment="Center" />
+            <ComboBox x:Name="ThemeCombo" Grid.Column="1" MinWidth="220" ItemsSource="{Binding ThemeChoices}"
+                      SelectedItem="{Binding SelectedThemeChoice}">
+              <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="vm:ThemeChoice">
+                  <TextBlock Text="{Binding Name}" />
+                </DataTemplate>
+              </ComboBox.ItemTemplate>
+            </ComboBox>
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="160,*,Auto,Auto">
+            <TextBlock Text="Interface size" VerticalAlignment="Center" />
+            <Slider x:Name="ScaleSlider" Grid.Column="1" Minimum="90" Maximum="150" TickFrequency="10"
+                    IsSnapToTickEnabled="True" Value="{Binding InterfaceScalePercent}" MinWidth="200" />
+            <TextBlock Grid.Column="2" Text="{Binding InterfaceScalePercent, StringFormat={}{0} %}" VerticalAlignment="Center"
+                       Margin="12,0" MinWidth="48" />
+            <Button Grid.Column="3" Content="Reset" Command="{Binding ResetInterfaceScaleCommand}" />
+          </Grid>
+          <TextBlock Classes="muted" FontSize="12" Text="Ctrl + and Ctrl − change the size in any window; Ctrl 0 resets it." />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="MODS" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Update mods automatically when the app starts" VerticalAlignment="Center" TextWrapping="Wrap" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding AutoUpdateMods}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Button Content="Check mods for updates" Command="{Binding CheckForModUpdatesCommand}" />
+        </StackPanel>
+      </Border>
+
+      <Border x:Name="PanaceaCard" Classes="card" IsVisible="{Binding IsPanaceaInstalled}">
+        <StackPanel Spacing="6">
+          <TextBlock Classes="h2" Text="PANACEA" />
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Console" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PanaceaConsoleEnabled}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Debug log" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PanaceaDebugLogEnabled}" IsEnabled="{Binding PanaceaConsoleEnabled}"
+                          OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Sound debug" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PanaceaSoundDebugEnabled}" IsEnabled="{Binding PanaceaDebugLogEnabled}"
+                          OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Cache" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PanaceaCacheEnabled}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+          <Grid Classes="row" ColumnDefinitions="*,Auto">
+            <TextBlock Text="Quick menu" VerticalAlignment="Center" />
+            <ToggleSwitch Grid.Column="1" IsChecked="{Binding PanaceaQuickMenuEnabled}" OnContent="" OffContent="" MinWidth="0" />
+          </Grid>
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="8">
+          <TextBlock Classes="h2" Text="SETUP" />
+          <TextBlock Classes="muted" TextWrapping="Wrap"
+                     Text="Finds the games, installs Panacea and Lua Backend, and extracts the game data." />
+          <Button Content="Run setup wizard" Command="{Binding WizardCommand}" ToolTip.Tip="Alt+W" />
+        </StackPanel>
+      </Border>
+
+      <Border Classes="card">
+        <StackPanel Spacing="2">
+          <TextBlock Classes="h2" Text="ABOUT" />
+          <TextBlock Text="{Binding VersionText}" Margin="0,0,0,6" />
+          <Button Classes="link" Content="Report a Linux bug" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://github.com/JoaoVitorSCS1999/OpenKh-Linux/issues" />
+          <Button Classes="link" Content="Download the latest Linux version" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://github.com/JoaoVitorSCS1999/OpenKh-Linux/releases" />
+          <Button Classes="link" Content="Frequently asked questions" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://openkh.dev/tool/GUI.ModsManager/FAQ" />
+          <Button Classes="link" Content="OpenKH documentation" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://openkh.dev" />
+          <Button Classes="link" Content="OpenKH source code" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://github.com/OpenKH/OpenKh" />
+          <Button Classes="link" Content="Join the OpenKH Discord server" Command="{Binding OpenLinkCommand}"
+                  CommandParameter="https://discord.openkh.dev" />
+          <TextBlock Classes="muted" FontSize="12" TextWrapping="Wrap" Margin="0,8,0,0"
+                     Text="Unofficial native Linux fork of OpenKH. OpenKH is the work of Luciano Ciccariello (Xeeynamo) and the OpenKH contributors." />
+        </StackPanel>
+      </Border>
+    </StackPanel>
+  </ScrollViewer>
 </UserControl>

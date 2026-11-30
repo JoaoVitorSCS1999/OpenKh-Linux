@@ -103,10 +103,14 @@ namespace OpenKh.Tests.ModsManager.Avalonia
                 Save(progress, "progress");
                 progress.Close();
                 Presets.Save("Everything", new[] { "a" });
-                var presets = new PresetsWindow { DataContext = new PresetsViewModel(new FakeUi(), new MainViewModel(new FakeUi())) };
-                presets.Show();
-                Save(presets, "presets");
-                presets.Close();
+                foreach (var page in new[] { AppPage.Presets, AppPage.Settings })
+                {
+                    var pageVm = new MainViewModel(new FakeUi()) { CurrentPage = page };
+                    var host = new MainWindow { DataContext = pageVm, Width = 900, Height = 620 };
+                    host.Show();
+                    Save(host, page == AppPage.Presets ? "presets" : "settings");
+                    host.Close();
+                }
                 Presets.Remove("Everything");
                 var wizardVm = new SetupWizardViewModel(new FakeUi()) { SteamRoots = () => Array.Empty<string>() };
                 var wizard = new SetupWizardWindow { DataContext = wizardVm };

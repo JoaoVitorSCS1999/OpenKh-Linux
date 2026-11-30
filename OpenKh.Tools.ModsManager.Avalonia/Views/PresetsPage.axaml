@@ -1,10 +1,40 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:vm="using:OpenKh.Tools.ModsManager.Avalonia.ViewModels"
-             xmlns:v="using:OpenKh.Tools.ModsManager.Avalonia.Views"
              x:Class="OpenKh.Tools.ModsManager.Avalonia.Views.PresetsPage"
              x:DataType="vm:MainViewModel">
-  <StackPanel Margin="24" Spacing="12">
-    <TextBlock Classes="h1" Text="Presets" />
-  </StackPanel>
+  <DockPanel Margin="24,20" DataContext="{Binding Presets}" x:DataType="vm:PresetsViewModel" MaxWidth="760" HorizontalAlignment="Left">
+    <StackPanel DockPanel.Dock="Top" Spacing="4" Margin="0,0,0,14">
+      <TextBlock Classes="h1" Text="Presets" />
+      <TextBlock Classes="muted" TextWrapping="Wrap"
+                 Text="A preset is a saved set of switched-on mods. Apply one to switch on exactly those mods." />
+    </StackPanel>
+
+    <Border DockPanel.Dock="Bottom" Classes="card" Margin="0,12,0,0">
+      <StackPanel Spacing="8">
+        <TextBlock Classes="h2" Text="SAVE THE CURRENT MODS AS A PRESET" />
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBox Text="{Binding NewName}" Watermark="Preset name">
+            <TextBox.KeyBindings>
+              <KeyBinding Gesture="Enter" Command="{Binding SaveCommand}" />
+            </TextBox.KeyBindings>
+          </TextBox>
+          <Button Grid.Column="1" Classes="primary" Content="Save" Command="{Binding SaveCommand}" Margin="8,0,0,0" />
+        </Grid>
+      </StackPanel>
+    </Border>
+
+    <Border Classes="card">
+      <DockPanel>
+        <StackPanel DockPanel.Dock="Right" Spacing="8" Margin="12,0,0,0" MinWidth="110">
+          <Button Classes="primary" Content="Apply" Command="{Binding ApplyCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+          <Button Content="Remove" Command="{Binding RemoveCommand}" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" />
+        </StackPanel>
+        <Panel>
+          <ListBox ItemsSource="{Binding PresetList}" SelectedItem="{Binding SelectedPreset}" Background="Transparent" />
+          <TextBlock Classes="muted" Text="No presets yet." IsVisible="{Binding !PresetList.Count}" Margin="8" />
+        </Panel>
+      </DockPanel>
+    </Border>
+  </DockPanel>
 </UserControl>

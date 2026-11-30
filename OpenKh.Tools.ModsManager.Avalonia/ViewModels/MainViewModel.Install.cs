@@ -35,7 +35,11 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
         {
             AddModCommand = new AsyncRelayCommand(AddMod, () => !IsBusy);
             CheckForModUpdatesCommand = new AsyncRelayCommand(FetchUpdates);
-            OpenPresetMenuCommand = new AsyncRelayCommand(() => Ui.ShowDialog(new PresetsViewModel(Ui, this)));
+            OpenPresetMenuCommand = new AsyncRelayCommand(() =>
+            {
+                CurrentPage = AppPage.Presets;
+                return System.Threading.Tasks.Task.CompletedTask;
+            });
         }
 
         private async Task AddMod()

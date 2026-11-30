@@ -76,7 +76,8 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             _vm.ReloadModsList();
             _vm.ModsList.Single(m => m.Source == "b").Enabled = true;
 
-            var presets = new PresetsViewModel(_ui, _vm);
+            _vm.CurrentPage = AppPage.Presets;
+            var presets = _vm.Presets;
             presets.NewName = "only b";
             presets.SaveCommand.Execute(null);
             Assert.Contains("only b", presets.PresetList);
@@ -85,9 +86,9 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             presets.SelectedPreset = "only b";
             await presets.ApplyCommand.ExecuteAsync(null);
             Assert.Equal(new[] { "b" }, ConfigurationService.EnabledMods);
-            Assert.True(presets.IsClosed);
+            Assert.Equal(AppPage.Mods, _vm.CurrentPage);
 
-            presets = new PresetsViewModel(_ui, _vm) { SelectedPreset = "only b" };
+            presets.SelectedPreset = "only b";
             _ui.Answer = true;
             await presets.RemoveCommand.ExecuteAsync(null);
             Assert.Equal(("Do you want to remove only b preset.", "Delete Confirmation"), _ui.Questions.Single());
@@ -97,16 +98,18 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         [Fact]
         public async Task PresetMissing_ShowsCannotFind()
         {
-            var presets = new PresetsViewModel(_ui, _vm) { SelectedPreset = "gone" };
+            var presets = _vm.Presets;
+            presets.SelectedPreset = "gone";
             await presets.ApplyCommand.ExecuteAsync(null);
             Assert.Equal(("Cannot find preset", "Error"), _ui.Messages.Single());
         }
 
         [Fact]
-        public async Task PresetsMenu_OpensDialog()
+        public async Task PresetsMenu_ShowsPage()
         {
             await _vm.OpenPresetMenuCommand.ExecuteAsync(null);
-            Assert.IsType<PresetsViewModel>(_ui.Windows.Single());
+            Assert.Equal(AppPage.Presets, _vm.CurrentPage);
+            Assert.Empty(_ui.Windows);
         }
     }
 }
