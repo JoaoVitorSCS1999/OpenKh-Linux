@@ -57,6 +57,41 @@ namespace OpenKh.Tests.ModsManager.Avalonia
         }
 
         [Fact]
+        public void CtrlShiftEquals_AlsoEnlarges()
+        {
+            var value = OnUi(() =>
+            {
+                InterfaceScale.Reset();
+                var window = new ScaledWindow { Content = new Border(), Width = 200, Height = 200 };
+                window.Show();
+                window.KeyPressQwerty(PhysicalKey.Equal, RawInputModifiers.Control | RawInputModifiers.Shift);
+                var v = InterfaceScale.Value;
+                window.Close();
+                InterfaceScale.Reset();
+                return v;
+            });
+            Assert.Equal(1.1, value, 3);
+        }
+
+        [Fact]
+        public void SettingsPercent_FollowsShortcutChanges()
+        {
+            var (percent, raised) = OnUi(() =>
+            {
+                InterfaceScale.Reset();
+                var vm = new OpenKh.Tools.ModsManager.Avalonia.ViewModels.MainViewModel(new FakeUi());
+                var changed = false;
+                vm.PropertyChanged += (_, e) => changed |= e.PropertyName == "InterfaceScalePercent";
+                InterfaceScale.Step(+1);
+                var p = vm.InterfaceScalePercent;
+                InterfaceScale.Reset();
+                return (p, changed);
+            });
+            Assert.Equal(110, percent);
+            Assert.True(raised);
+        }
+
+        [Fact]
         public void Popup_ContentIsScaled()
         {
             var width = OnUi(() =>

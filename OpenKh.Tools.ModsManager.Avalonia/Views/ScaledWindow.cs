@@ -32,7 +32,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Views
 
         private static void OnScaleKey(object sender, KeyEventArgs e)
         {
-            if (e.KeyModifiers != KeyModifiers.Control)
+            // Shift is allowed: on most keyboards "+" is Shift+= (Ctrl+Shift+= is "Ctrl +").
+            if ((e.KeyModifiers & ~KeyModifiers.Shift) != KeyModifiers.Control)
                 return;
             switch (e.Key)
             {

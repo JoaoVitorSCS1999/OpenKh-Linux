@@ -23,6 +23,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
             OpenLinkCommand = new RelayCommand<string>(url => Ui.Open(url));
             ExitCommand = new RelayCommand(() => Ui.Exit());
             WizardCommand = new AsyncRelayCommand(RunWizard);
+            // Ctrl + / Ctrl − / Ctrl 0 change the size outside the Settings page: its slider follows.
+            InterfaceScale.Changed += () => OnPropertyChanged(nameof(InterfaceScalePercent));
             InitializeMods();
         }
 

@@ -17,15 +17,18 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Views
         public MainWindow()
         {
             InitializeComponent();
+            WindowBoundsService.NormalBounds normal = null;
             Opened += (_, _) =>
             {
                 var screen = Screens.ScreenFromWindow(this) ?? Screens.Primary;
                 if (screen != null)
-                    WindowBoundsService.Restore(this, ConfigurationService.MainWindowBounds, screen.WorkingArea);
+                    WindowBoundsService.Restore(this, ConfigurationService.MainWindowBounds, screen.WorkingArea, screen.Scaling);
+                normal = new WindowBoundsService.NormalBounds(this);
             };
             Closing += (_, _) => ConfigurationService.MainWindowBounds = WindowBoundsService.Capture(this,
                 _pages.TryGetValue(AppPage.Mods, out var mods) && mods is ModsPage page && page.DetailsWidth > 0
-                    ? page.DetailsWidth : ConfigurationService.MainWindowBounds?.DetailsWidth ?? 0);
+                    ? page.DetailsWidth : ConfigurationService.MainWindowBounds?.DetailsWidth ?? 0,
+                normal ?? new WindowBoundsService.NormalBounds(this));
         }
 
         protected override void OnDataContextChanged(EventArgs e)
