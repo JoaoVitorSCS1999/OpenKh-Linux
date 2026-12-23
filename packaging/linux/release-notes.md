@@ -16,8 +16,9 @@ Kingdom Hearts PC games on Steam. No Wine needed for the Mods Manager; the games
 **Install**
 - Fedora: `sudo dnf install ./openkh-mods-manager-*.rpm`
 - Debian / Ubuntu: `sudo apt install ./openkh-mods-manager_*_amd64.deb`
+- Arch Linux: `sudo pacman -U ./openkh-mods-manager-*-x86_64.pkg.tar.zst`
 
-Needs the .NET runtime 8, 9 or 10 (installed with the package from your distribution's repositories). Open
+Needs the .NET runtime 8 or newer (installed with the package from your distribution's repositories). Open
 "OpenKH Mods Manager" from the application menu.
 
 **First run**

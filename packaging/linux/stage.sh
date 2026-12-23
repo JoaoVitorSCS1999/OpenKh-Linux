@@ -2,7 +2,7 @@
 ##############################################################################
 # Publishes the Linux Mods Manager into target/stage/openkh-mods-manager (Avalonia app,
 # openkh-mods, Panacea's DLLs, licences) and prints the package version on its last line.
-# Used by build-rpm.sh and build-deb.sh.
+# Used by build-rpm.sh, build-deb.sh and build-arch.sh.
 #   packaging/linux/stage.sh [--panacea-from <dir>]
 ##############################################################################
 set -e

@@ -1,4 +1,4 @@
-# Fork-only: a tag "linux-*" builds the Linux packages (.rpm on Fedora, .deb on Ubuntu) and publishes them
+# Fork-only: a tag "linux-*" builds the Linux packages (.rpm on Fedora, .deb on Ubuntu, .pkg.tar.zst on Arch) and publishes them
 # as a GitHub pre-release of this fork. Tags are pushed only with the owner's go-ahead.
 name: Linux release
 
@@ -60,8 +60,39 @@ jobs:
         name: deb
         path: target/deb/*.deb
 
+  arch:
+    runs-on: ubuntu-latest
+    container: docker.io/library/archlinux:base-devel
+    steps:
+    - name: Tools
+      run: pacman -Syu --noconfirm --needed dotnet-sdk git unzip
+    - uses: actions/checkout@v4
+      with:
+        submodules: recursive
+    - name: Build the Arch package
+      run: |
+        git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        case "$GITHUB_REF_NAME" in
+          *-"$(cat packaging/linux/package-release.txt)") ;;
+          *) echo "The tag must end with the number in packaging/linux/package-release.txt"; exit 1 ;;
+        esac
+        # makepkg refuses to run as root.
+        version="$(bash packaging/linux/stage.sh | tail -1)"
+        useradd -m builder
+        chown -R builder target
+        su builder -c "bash packaging/linux/build-arch.sh --staged $version"
+    - name: Install it and run openkh-mods
+      run: |
+        pacman -U --noconfirm target/arch/*.pkg.tar.zst
+        openkh-mods --help | head -3
+        pacman -Qlq openkh-mods-manager | grep -E "^/usr/(bin|share/applications|share/licenses)/"
+    - uses: actions/upload-artifact@v4
+      with:
+        name: arch
+        path: target/arch/*.pkg.tar.zst
+
   release:
-    needs: [ rpm, deb ]
+    needs: [ rpm, deb, arch ]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -75,6 +106,6 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
       run: |
-        gh release create "$GITHUB_REF_NAME" packages/*.rpm packages/*.deb --prerelease \
+        gh release create "$GITHUB_REF_NAME" packages/*.rpm packages/*.deb packages/*.pkg.tar.zst --prerelease \
           --title "OpenKH Mods Manager for Linux ($GITHUB_REF_NAME)" \
           --notes-file packaging/linux/release-notes.md
