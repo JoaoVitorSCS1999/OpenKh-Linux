@@ -103,6 +103,19 @@ namespace OpenKh.Tests.ModsManager.Avalonia
             Assert.Equal("steam://rungameid/2552430", _ui.Opened.Single());
         }
 
+        [SkippableFact]
+        public async Task Run_CustomLauncher_PassesTheGameFlag()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            LaunchOptions("WINEDLLOVERRIDES=\"version=n,b\" %command%");
+            File.WriteAllText(Path.Combine(_game, "panacea_settings.txt"), "mod_path=Z:\\m\r\nquick_launch=kh2\r\n");
+            File.WriteAllBytes(Path.Combine(_game, GameLaunch.Kh1525EntryExe), System.Text.Encoding.Unicode.GetBytes("-skipLauncher"));
+            await _vm.RunCommand.ExecuteAsync(null);
+            Assert.Empty(_ui.Opened);
+            Assert.Equal(new[] { "-applaunch", "2552430", "-recom" }, _ui.Started.Single().ArgumentList.TakeLast(3));
+            Assert.Equal("mod_path=Z:\\m\r\n", File.ReadAllText(Path.Combine(_game, "panacea_settings.txt")));
+        }
+
         [Fact]
         public async Task Run_MissingGameFolder_ShowsRunError()
         {

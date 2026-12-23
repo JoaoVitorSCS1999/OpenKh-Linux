@@ -19,13 +19,25 @@ namespace OpenKh.Tools.ModsManager.Services
 
         /// <summary>
         /// Before a launch: creates the file with mod_path and show_console=False when it is missing (as the
-        /// first launch always did), then sets quick_launch to the game.
+        /// first launch always did), then sets quick_launch to the game, or removes it when launchGame is null (the
+        /// launcher gets the game another way; a line left there would redirect the stock launcher later).
         /// </summary>
         public static void PrepareLaunch(string gameFolder, string modPath, string launchGame)
         {
             if (!File.Exists(Path.Combine(gameFolder, FileName)))
                 Update(gameFolder, new[] { ("mod_path", modPath), ("show_console", $"{false}") });
-            Update(gameFolder, new[] { ("quick_launch", launchGame) });
+            if (launchGame == null)
+                Remove(gameFolder, "quick_launch");
+            else
+                Update(gameFolder, new[] { ("quick_launch", launchGame) });
+        }
+
+        private static void Remove(string gameFolder, string key)
+        {
+            var path = Path.Combine(gameFolder, FileName);
+            var lines = File.ReadAllText(path).Replace("\r\n", "\n").Split('\n').ToList();
+            if (lines.RemoveAll(line => KeyOf(line) == key) > 0)
+                File.WriteAllText(path, string.Join("\r\n", lines));
         }
 
         public static void Update(string gameFolder, IReadOnlyList<(string Key, string Value)> values)

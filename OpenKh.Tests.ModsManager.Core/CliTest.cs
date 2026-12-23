@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using System.IO.Compression;
+using OpenKh.Tools.ModsManager.Services;
 using Xunit;
 
 namespace OpenKh.Tests.ModsManager
@@ -145,6 +146,21 @@ namespace OpenKh.Tests.ModsManager
             var lines = File.ReadAllLines(Path.Combine(game, "panacea_settings.txt"));
             Assert.Single(lines, l => l == "quick_launch=Recom");
             Assert.Contains("mod_path=Z:" + Path.Combine(_root, "mod").Replace('/', '\\'), lines);
+        }
+
+        [SkippableFact]
+        public void Launch_DryRun_CustomLauncher_PrintsTheFlag()
+        {
+            Skip.If(OperatingSystem.IsWindows());
+            var game = Path.Combine(_root, "game");
+            Directory.CreateDirectory(game);
+            File.WriteAllBytes(Path.Combine(game, GameLaunch.Kh1525EntryExe), System.Text.Encoding.Unicode.GetBytes("-skipLauncher"));
+            File.WriteAllText(Path.Combine(_root, "mods-manager.yml"),
+                $"pcReleaseLocation: {game}\npanaceaInstalled: true\npcVersion: Steam\ngameEdition: 2\n");
+            var (exit, output, error) = Run("launch", "--game", "kh2", "--dry-run");
+            Assert.True(exit == 0, error);
+            Assert.Contains("-applaunch 2552430 -kh2", output);
+            Assert.DoesNotContain("quick_launch", File.ReadAllText(Path.Combine(game, "panacea_settings.txt")));
         }
 
         [Fact]

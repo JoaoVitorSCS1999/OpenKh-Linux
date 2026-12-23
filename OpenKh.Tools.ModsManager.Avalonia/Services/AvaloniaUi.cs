@@ -41,6 +41,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Services
 
         public void Open(string urlOrPath) => Process.Start(OpenCommand(urlOrPath))?.Dispose();
 
+        public void Start(ProcessStartInfo command) => Process.Start(command)?.Dispose();
+
         /// <summary>Opens a URL or folder with the desktop's program; the path stays one argument.</summary>
         public static ProcessStartInfo OpenCommand(string urlOrPath)
         {

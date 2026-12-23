@@ -22,6 +22,10 @@ jobs:
     - name: Build the RPM
       run: |
         git config --global --add safe.directory "$GITHUB_WORKSPACE"
+        case "$GITHUB_REF_NAME" in
+          *-"$(cat packaging/linux/package-release.txt)") ;;
+          *) echo "The tag must end with the number in packaging/linux/package-release.txt"; exit 1 ;;
+        esac
         bash packaging/linux/build-rpm.sh
     - name: Install the RPM and run openkh-mods
       run: |

@@ -12,7 +12,8 @@ HERE="$ROOT/packaging/linux"
 TOP="$ROOT/target/rpm"
 
 VERSION="$(sh "$HERE/stage.sh" "$@" | tail -1)"
-RELEASE="1.git$(git -C "$ROOT" rev-parse --short HEAD)"
+# The number grows with every release: a commit hash alone does not order, so package managers saw no update.
+RELEASE="$(cat "$HERE/package-release.txt").git$(git -C "$ROOT" rev-parse --short HEAD)"
 
 rm -rf "$TOP"
 mkdir -p "$TOP/SOURCES"

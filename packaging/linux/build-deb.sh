@@ -12,7 +12,8 @@ OUT="$ROOT/target/deb"
 PKG="$OUT/root"
 
 VERSION="$(sh "$HERE/stage.sh" "$@" | tail -1)"
-DEB_VERSION="$VERSION-1+git$(git -C "$ROOT" rev-parse --short HEAD)"
+# The number grows with every release: a commit hash alone does not order, so package managers saw no update.
+DEB_VERSION="$VERSION-$(cat "$HERE/package-release.txt")+git$(git -C "$ROOT" rev-parse --short HEAD)"
 
 rm -rf "$OUT"
 mkdir -p "$PKG/DEBIAN" "$PKG/usr/lib" "$PKG/usr/bin" "$PKG/usr/share/applications" \

@@ -3,15 +3,12 @@ team; report problems at https://github.com/JoaoVitorSCS1999/OpenKh-Linux/issues
 Ciccariello (Xeeynamo) and the OpenKH contributors (https://github.com/OpenKH/OpenKh); all credit for it goes to them.
 Free to use under OpenKH's Apache 2.0 license.
 
-**New in this version: themes and a new layout**
-- Gruvbox themes: **Gruvbox Dark** (default), **Gruvbox Dark Hard** and **Gruvbox Light**, plus the classic Light and
-  Dark and **Follow system** (Gruvbox Light on a light desktop, Gruvbox Dark on a dark one). Settings → Theme; the
-  change is immediate.
-- New layout: a sidebar with Mods, Presets, Build log and Settings, the game and a **Play** button (its arrow has Build
-  only, Build only (fast), Run only and Fast restore); mod search; switches to turn mods on and off; right-click a mod
-  to move, open or delete it; a details panel you can widen.
-- Interface size from 90 % to 150 % (Settings, or Ctrl + / Ctrl − / Ctrl 0 in any window); the window remembers its size.
-- All keyboard shortcuts work as before.
+**New in this version: custom launcher support**
+- Kingdom Hearts HD 1.5+2.5: the custom launcher with Melon Mix support (it replaces
+  `KINGDOM HEARTS HD 1.5+2.5 ReMIX.exe`) is detected, and **Play** / `openkh-mods launch` tell it to open the chosen
+  game directly instead of stopping at its menu. With the original launcher nothing changes.
+- With that launcher, a leftover `quick_launch` line is removed from `panacea_settings.txt`.
+- Packages are now numbered by release, so package managers offer this one as an update.
 
 Native Linux OpenKH Mods Manager (Avalonia) and `openkh-mods` (the same Mods Manager on the command line), for the
 Kingdom Hearts PC games on Steam. No Wine needed for the Mods Manager; the games still run in Proton.

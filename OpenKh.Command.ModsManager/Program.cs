@@ -301,7 +301,7 @@ namespace OpenKh.Command.ModsManager
     [Command("launch", Description = "Starts the game through Steam with Panacea set to load the built mods.")]
     public class LaunchCommand : GameCommand
     {
-        [Option("--dry-run", Description = "Write panacea_settings.txt and print the URL, without starting the game.")]
+        [Option("--dry-run", Description = "Write panacea_settings.txt and print the Steam command, without starting the game.")]
         public bool DryRun { get; set; }
 
         protected override int Run()
@@ -313,18 +313,16 @@ namespace OpenKh.Command.ModsManager
             if (ConfigurationService.PCVersion != "Steam")
                 return Program.Fail($"only the Steam version can be launched from here (this install is set to {ConfigurationService.PCVersion})");
 
+            var launch = GameLaunch.For(gameFolder, ConfigurationService.LaunchGame);
             if (ConfigurationService.PanaceaInstalled)
             {
-                PanaceaSettings.PrepareLaunch(gameFolder,
+                launch.PreparePanacea(gameFolder,
                     PanaceaSettings.ModPathFor(ConfigurationService.CompiledModPath), ConfigurationService.LaunchGame);
             }
-            var url = kh3d ? "steam://rungameid/2552440" : "steam://rungameid/2552430";
-            Console.WriteLine(url);
+            var start = launch.Command(SteamLibrary.SteamRoots());
+            Console.WriteLine(launch.Flag == null ? launch.Url : GameLaunch.Describe(start));
             if (DryRun)
                 return 0;
-            var start = OperatingSystem.IsWindows()
-                ? new ProcessStartInfo(url) { UseShellExecute = true }
-                : new ProcessStartInfo("xdg-open", url);
             Process.Start(start);
             return 0;
         }

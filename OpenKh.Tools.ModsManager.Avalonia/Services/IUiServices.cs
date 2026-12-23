@@ -11,6 +11,8 @@ namespace OpenKh.Tools.ModsManager.Avalonia.Services
         Task ShowMessage(string text, string title);
         /// <summary>Opens a URL or a folder with the desktop's default program.</summary>
         void Open(string urlOrPath);
+        /// <summary>Starts a program without waiting for it.</summary>
+        void Start(System.Diagnostics.ProcessStartInfo command);
         Task<string> PickFile(string title, string filterName, IReadOnlyList<string> extensions);
         Task<string> PickFolder(string title);
         /// <summary>Shows the window of a view-model as a modal dialog; true when it was accepted.</summary>

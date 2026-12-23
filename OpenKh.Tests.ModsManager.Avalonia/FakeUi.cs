@@ -27,6 +27,10 @@ namespace OpenKh.Tests.ModsManager.Avalonia
 
         public void Open(string urlOrPath) => Opened.Add(urlOrPath);
 
+        public List<System.Diagnostics.ProcessStartInfo> Started { get; } = new();
+
+        public void Start(System.Diagnostics.ProcessStartInfo command) => Started.Add(command);
+
         public Task<string> PickFile(string title, string filterName, IReadOnlyList<string> extensions) => Task.FromResult(FileToPick);
 
         public Task<string> PickFolder(string title) => Task.FromResult(FolderToPick);

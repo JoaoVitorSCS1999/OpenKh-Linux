@@ -171,14 +171,18 @@ namespace OpenKh.Tools.ModsManager.Avalonia.ViewModels
                 return;
             }
 
+            var launch = GameLaunch.For(gameFolder, ConfigurationService.LaunchGame);
             if (ConfigurationService.PanaceaInstalled)
             {
                 if (!OperatingSystem.IsWindows() && !await ConfirmProtonOption())
                     return;
-                PanaceaSettings.PrepareLaunch(gameFolder, PanaceaSettings.ModPathFor(ConfigurationService.CompiledModPath),
+                launch.PreparePanacea(gameFolder, PanaceaSettings.ModPathFor(ConfigurationService.CompiledModPath),
                     ConfigurationService.LaunchGame);
             }
-            Ui.Open("steam://rungameid/" + (IsKh3d ? SteamLibrary.Kh28AppId : SteamLibrary.Kh1525AppId));
+            if (launch.Flag == null)
+                Ui.Open(launch.Url);
+            else
+                Ui.Start(launch.Command(SteamRoots()));
         }
 
         // Under Proton the game loads Panacea's version.dll only with a WINEDLLOVERRIDES launch option.
